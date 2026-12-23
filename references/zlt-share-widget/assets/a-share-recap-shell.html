@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>智量通 A 股收盘复盘</title>
+  <style>
+    /* __ZLT_WIDGET_BASE_CSS__ */
+    .badge { background: var(--bg-surface-0); color: var(--fg-2); }
+    .meta-line {
+      margin: 0 0 6px;
+      font-size: 11.5px;
+      color: var(--fg-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-card {
+      background: var(--bg-surface-0);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--fg-1);
+      line-height: 1.5;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .kpi-grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kpi-card {
+      background: var(--bg-surface-0);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 7px 8px;
+      min-width: 0;
+    }
+    .kpi-label { font-size: 10.5px; color: var(--fg-3); margin-bottom: 2px; line-height: 1.25; }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.22;
+      color: var(--fg-1);
+      overflow-wrap: anywhere;
+    }
+    .kpi-val.is-mid { font-size: 12.5px; }
+    .kpi-val.is-compact { font-size: 11.5px; }
+    .kpi-sub {
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+      color: var(--fg-3);
+      overflow-wrap: anywhere;
+    }
+
+    .idx-row {
+      display: grid;
+      grid-template-columns: 60px minmax(64px, 1fr) 72px 56px;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    @media (min-width: 600px) {
+      .page { padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+      .card { padding: 12px 14px; margin-bottom: 12px; }
+      h1 { font-size: 20px; }
+      .kpi-grid { gap: 8px; margin-bottom: 12px; }
+      .kpi-card { padding: 10px 12px; }
+      .kpi-val { font-size: 17px; }
+      .kpi-val.is-mid { font-size: 15px; }
+      .kpi-val.is-compact { font-size: 13.5px; }
+      .kpi-sub { font-size: 11px; }
+      .idx-row { grid-template-columns: 76px minmax(80px, 1fr) 76px 64px; padding: 7px 0; }
+    }
+    .idx-row:last-child { border-bottom: none; }
+    .idx-name { font-size: 13px; font-weight: 600; color: var(--fg-1); white-space: nowrap; }
+    .idx-spark { width: 100%; height: 26px; display: block; }
+    .idx-price, .idx-pct {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .idx-price { font-size: 13px; font-weight: 700; color: var(--fg-1); }
+    .idx-pct { font-size: 12.5px; font-weight: 700; }
+
+    .breadth-bar {
+      height: 10px;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      display: flex;
+      background: var(--bg-surface-1);
+      margin: 6px 0 8px;
+    }
+    .breadth-up { background: var(--market-up-text); }
+    .breadth-flat { background: var(--market-flat-500); }
+    .breadth-down { background: var(--market-down-text); }
+    .breadth-nums {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--fg-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .breadth-nums strong { font-family: var(--font-mono); }
+    .dist-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(22px, 1fr));
+      gap: 3px;
+      align-items: end;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .dist-col { text-align: center; }
+    .dist-cnt {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--fg-3);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 2px;
+    }
+    .dist-bar-wrap { height: 48px; display: flex; align-items: flex-end; justify-content: center; }
+    .dist-bar { width: 70%; min-height: 2px; border-radius: 2px 2px 0 0; }
+    .dist-lbl { font-size: 9px; color: var(--fg-3); margin-top: 3px; line-height: 1.1; }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      background: var(--bg-surface-1);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      min-height: 36px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--fg-2);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+      white-space: nowrap;
+    }
+    .tab-btn.is-active {
+      background: var(--bg-surface-0);
+      color: var(--fg-1);
+      border-color: var(--border-default);
+    }
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sub-btn {
+      min-height: 36px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xs);
+      background: var(--bg-surface-0);
+      color: var(--fg-2);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-btn.is-active {
+      background: var(--bg-selected);
+      border-color: var(--brand-blue-500);
+      color: var(--fg-link);
+    }
+
+    .ind-item {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .ind-item:last-child { border-bottom: none; }
+    .ind-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .ind-name { font-size: 13px; font-weight: 600; color: var(--fg-1); }
+    .ind-pct {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .ind-track {
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-1);
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .ind-fill { height: 100%; border-radius: var(--radius-pill); }
+    .ind-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--fg-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notice-box {
+      padding: 9px 10px;
+      border-radius: var(--radius-xs);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .notice-warn { background: var(--warning-bg); color: var(--warning-text); }
+    .notice-ok { background: var(--success-bg); color: var(--success-text); }
+    .notice-info { background: var(--bg-selected); color: var(--fg-link); }
+
+    .temp-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-1);
+      margin-bottom: 10px;
+    }
+    .temp-score {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--fg-1);
+    }
+    .temp-meta { font-size: 11.5px; color: var(--fg-2); line-height: 1.45; }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .list-row:last-child { border-bottom: none; }
+    .list-left { min-width: 0; }
+    .list-title-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .list-name { font-size: 13px; font-weight: 600; color: var(--fg-1); }
+    .list-code { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+    .tag-chip {
+      padding: 1px 6px;
+      border-radius: var(--radius-xs);
+      background: var(--bg-selected);
+      color: var(--fg-link);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .list-sub { font-size: 11.5px; color: var(--fg-3); margin-top: 2px; word-break: break-word; }
+    .list-right { text-align: right; flex: 0 0 auto; }
+    .list-metric {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .list-metric-sub { font-size: 11px; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+
+    .ah-item {
+      padding: 9px 10px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xs);
+      margin-bottom: 8px;
+      background: var(--bg-surface-0);
+    }
+    .ah-title { font-size: 12.5px; font-weight: 700; color: var(--fg-1); margin-bottom: 3px; }
+    .ah-detail { font-size: 12px; color: var(--fg-2); line-height: 1.5; word-break: break-word; }
+    .empty-state {
+      padding: 18px 10px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--fg-3);
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <img id="el-wordmark" class="brand-wordmark" alt="智量通科技" />
+      <div class="topbar-right">
+        <span id="el-badge" class="badge">智量通量化数据</span>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="切换浅色/深色主题" title="切换浅色/深色主题">◐</button>
+      </div>
+    </header>
+    <h1 id="el-title"></h1>
+    <p id="el-meta-line" class="meta-line"></p>
+    <div id="el-live-bar" class="live-bar" hidden>
+      <span class="live-left">
+        <span id="el-live-dot" class="live-dot" aria-hidden="true"></span>
+        <span id="el-live-text" class="live-text"></span>
+      </span>
+      <button id="el-live-refresh" class="live-btn" type="button">刷新</button>
+    </div>
+    <div id="el-summary" class="summary-card"></div>
+
+    <section id="el-kpis" class="kpi-grid"></section>
+
+    <section id="sec-indices" class="card">
+      <div class="sec-head">
+        <h2 class="sec-title">指数走势</h2>
+        <span class="sec-sub">收盘涨跌与分时轨迹</span>
+      </div>
+      <div id="el-indices"></div>
+      <p id="el-indices-note" class="footnote"></p>
+    </section>
+
+    <section id="sec-breadth" class="card">
+      <div class="sec-head">
+        <h2 class="sec-title">市场广度</h2>
+        <span id="el-breadth-scope" class="sec-sub"></span>
+      </div>
+      <div id="el-breadth-bar" class="breadth-bar"></div>
+      <div id="el-breadth-nums" class="breadth-nums"></div>
+      <div id="el-dist-wrap" class="dist-wrap" hidden></div>
+      <p id="el-breadth-note" class="footnote"></p>
+    </section>
+
+    <section id="sec-struct" class="card">
+      <div class="sec-head">
+        <h2 class="sec-title">结构观察</h2>
+        <span class="sec-sub">行业 · 龙头 · 榜单 · 盘后</span>
+      </div>
+      <div id="el-main-tabs" class="tab-bar" role="tablist"></div>
+      <div id="el-tab-body"></div>
+    </section>
+
+    <p id="el-disclaimer" class="disclaimer"></p>
+
+    <details id="el-clone" class="acc">
+      <summary>用智量通复刻同款</summary>
+      <div class="acc-body">
+        <pre id="el-clone-prompt" class="prompt-pre"></pre>
+        <div class="clone-actions">
+          <button id="el-copy-prompt" class="btn-secondary" type="button">复制复刻提示词</button>
+          <a id="el-agent-link" class="btn-primary" target="_blank" rel="noopener noreferrer">前往智量通 Agent 接入页</a>
+        </div>
+      </div>
+    </details>
+
+    <footer class="footer">
+      <img id="el-glyph" class="footer-glyph" alt="" aria-hidden="true" />
+      <span id="el-footer-text"></span>
+    </footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script id="widget-data" type="application/json">
+{
+  "title": "今日 A 股收盘复盘（示例占位）",
+  "badge": "智量通量化数据",
+  "timestamp": "示例交易日 15:00 收盘",
+  "coverage": "请通过 scripts/render_share_widget.py build-html 注入本轮真实返回数据",
+  "summary": "以下为结构演示占位，正式交付必须替换为本轮智量通量化数据真实输出。",
+  "kpis": [
+    { "label": "上证指数", "value": "—", "sub": "未提供", "tone": "neutral" },
+    { "label": "深证成指", "value": "—", "sub": "未提供", "tone": "neutral" },
+    { "label": "创业板指", "value": "—", "sub": "未提供", "tone": "neutral" },
+    { "label": "两市成交额", "value": "—", "sub": "未提供", "tone": "neutral" },
+    { "label": "涨跌家数", "value": "—", "sub": "未提供", "tone": "neutral" },
+    { "label": "涨停 / 跌停", "value": "—", "sub": "未提供", "tone": "neutral" }
+  ],
+  "indices": [
+    { "name": "上证指数", "code": "sh000001", "price": "—", "changePct": 0, "baselinePrice": 100, "spark": [100, 100.4, 100.2, 100.5] }
+  ],
+  "indicesFootnote": "分时轨迹为行情源按分钟采样的收盘快照。",
+  "breadth": {
+    "up": 1,
+    "flat": 1,
+    "down": 1,
+    "scopeLabel": "示例样本",
+    "footnote": "统计范围为本轮行情源已匹配样本。"
+  },
+  "industries": {
+    "footnote": "按行业成分股涨跌幅排序。",
+    "leaders": [],
+    "laggards": []
+  },
+  "leaders": {
+    "notice": "示例占位：请替换为本轮龙头哨兵真实数据。",
+    "items": []
+  },
+  "rankings": {
+    "groups": []
+  },
+  "afterHours": {
+    "status": "lagging",
+    "headline": "示例占位：盘后增强数据日期对齐说明",
+    "items": []
+  },
+  "disclaimer": "本页面由创作者基于智量通量化数据自主生成，仅供客观数据与可视化展示，不构成任何投资建议、收益承诺或买卖依据。行情数据存在延迟，个股与行业统计限于行情源覆盖样本，不代表全市场。",
+  "clone": {
+    "agentUrl": "https://www.zltkj.site",
+    "prompt": "请使用智量通量化数据最新交易日真实数据，制作适配微信手机端的今日 A 股复盘互动网页；如我需要分享，请发布到智量通统一分享页。"
+  },
+  "footerText": "智量通量化数据"
+}
+  </script>
+
+  <script>
+  (function () {
+    "use strict";
+    /* __ZLT_WIDGET_RUNTIME_JS__ */
+    var toText = ZLT.toText;
+    var safeHttpsUrl = ZLT.safeHttpsUrl;
+    var showToast = ZLT.showToast;
+    var copyText = ZLT.copyText;
+    function fmtPct(v) {
+      if (typeof v !== "number" || !isFinite(v)) return toText(v || "—");
+      var sign = v > 0 ? "+" : "";
+      return sign + v.toFixed(2) + "%";
+    }
+    function pctTone(v) {
+      if (typeof v !== "number" || !isFinite(v) || v === 0) return "tone-neutral";
+      return v > 0 ? "tone-up" : "tone-down";
+    }
+    function toneClass(t) {
+      if (t === "up") return "tone-up";
+      if (t === "down") return "tone-down";
+      return "tone-neutral";
+    }
+
+    var data = ZLT.initChrome();
+    if (!data) return;
+
+    var mainTabs = [
+      { id: "industries", label: "行业强弱" },
+      { id: "leaders", label: "龙头梯队" },
+      { id: "rankings", label: "榜单" },
+      { id: "afterHours", label: "盘后增强" }
+    ];
+    var activeMain = "industries";
+    var activeIndMode = "leaders";
+    var activeRankIdx = 0;
+
+    function buildSparkSvg(points, baseline, pct) {
+      var NS = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 96 26");
+      svg.setAttribute("class", "idx-spark");
+      svg.setAttribute("aria-hidden", "true");
+      var nums = (Array.isArray(points) ? points : []).filter(function (v) { return typeof v === "number" && isFinite(v); });
+      if (nums.length < 2) return svg;
+      var minV = Math.min.apply(null, nums), maxV = Math.max.apply(null, nums);
+      if (typeof baseline === "number" && isFinite(baseline)) {
+        minV = Math.min(minV, baseline);
+        maxV = Math.max(maxV, baseline);
+      }
+      var span = maxV - minV || 1;
+      function yOf(v) { return 3 + ((maxV - v) / span) * 20; }
+      if (typeof baseline === "number" && isFinite(baseline)) {
+        var bl = document.createElementNS(NS, "line");
+        bl.setAttribute("x1", "0"); bl.setAttribute("x2", "96");
+        bl.setAttribute("y1", yOf(baseline).toFixed(1)); bl.setAttribute("y2", yOf(baseline).toFixed(1));
+        bl.setAttribute("stroke", "var(--border-strong)"); bl.setAttribute("stroke-dasharray", "2 2"); bl.setAttribute("stroke-width", "0.8");
+        svg.appendChild(bl);
+      }
+      var d = nums.map(function (v, i) {
+        var x = (i / (nums.length - 1)) * 94 + 1;
+        return (i === 0 ? "M" : "L") + x.toFixed(1) + "," + yOf(v).toFixed(1);
+      }).join(" ");
+      var path = document.createElementNS(NS, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", pct > 0 ? "var(--market-up-text)" : pct < 0 ? "var(--market-down-text)" : "var(--fg-3)");
+      path.setAttribute("stroke-width", "1.4");
+      path.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(path);
+      return svg;
+    }
+
+    function renderLiveBar() {
+      ZLT.renderLiveBar(data, { fallbackLabel: "交易日自动更新" });
+    }
+
+    function renderHeaderAndMetrics() {
+      if (data.title) document.title = toText(data.title) + " · 智量通";
+      document.getElementById("el-badge").textContent = toText(data.badge || "智量通量化数据");
+      document.getElementById("el-title").textContent = toText(data.title);
+      var metaParts = [toText(data.timestamp), toText(data.coverage)].filter(Boolean);
+      document.getElementById("el-meta-line").textContent = metaParts.join(" · ");
+      renderLiveBar();
+      var sumEl = document.getElementById("el-summary");
+      if (toText(data.summary).trim()) {
+        sumEl.hidden = false;
+        sumEl.textContent = toText(data.summary);
+      } else {
+        sumEl.hidden = true;
+      }
+
+      var kpisList = Array.isArray(data.kpis) ? data.kpis : [];
+      var kpisWrap = document.getElementById("el-kpis");
+      kpisWrap.className = "kpi-grid" + (kpisList.length === 2 || kpisList.length === 4 ? " cols-2" : "");
+      kpisWrap.replaceChildren();
+      kpisList.forEach(function (k) {
+        var card = document.createElement("div");
+        card.className = "kpi-card";
+        var lb = document.createElement("div"); lb.className = "kpi-label"; lb.textContent = toText(k.label);
+        var valText = toText(k.value === null || k.value === undefined ? "—" : k.value);
+        var vl = document.createElement("div");
+        vl.className = "kpi-val" + (valText.length >= 11 ? " is-compact" : (valText.length >= 8 ? " is-mid" : ""));
+        vl.textContent = valText;
+        card.append(lb, vl);
+        if (toText(k.sub).trim()) {
+          var sb = document.createElement("div");
+          sb.className = "kpi-sub " + toneClass(k.tone);
+          sb.textContent = toText(k.sub);
+          card.appendChild(sb);
+        }
+        kpisWrap.appendChild(card);
+      });
+
+      var indices = Array.isArray(data.indices) ? data.indices : [];
+      var secIndices = document.getElementById("sec-indices");
+      var idxWrap = document.getElementById("el-indices");
+      idxWrap.replaceChildren();
+      if (!indices.length) {
+        secIndices.hidden = true;
+      } else {
+        secIndices.hidden = false;
+        indices.forEach(function (it) {
+          var row = document.createElement("div"); row.className = "idx-row";
+          var nm = document.createElement("div"); nm.className = "idx-name"; nm.textContent = toText(it.name);
+          var sp = buildSparkSvg(it.spark, it.baselinePrice, Number(it.changePct));
+          var pr = document.createElement("div"); pr.className = "idx-price"; pr.textContent = toText(it.price === null || it.price === undefined ? "—" : it.price);
+          var pc = document.createElement("div"); pc.className = "idx-pct " + pctTone(Number(it.changePct)); pc.textContent = fmtPct(it.changePct);
+          row.append(nm, sp, pr, pc);
+          idxWrap.appendChild(row);
+        });
+        document.getElementById("el-indices-note").textContent = toText(data.indicesFootnote);
+      }
+
+      var br = data.breadth || {};
+      var bUp = Number(br.up) || 0, bFlat = Number(br.flat) || 0, bDown = Number(br.down) || 0;
+      var bSum = bUp + bFlat + bDown;
+      var secBreadth = document.getElementById("sec-breadth");
+      var bar = document.getElementById("el-breadth-bar");
+      var numsEl = document.getElementById("el-breadth-nums");
+      var dw = document.getElementById("el-dist-wrap");
+      bar.replaceChildren();
+      numsEl.replaceChildren();
+      dw.replaceChildren();
+      if (bSum <= 0) {
+        secBreadth.hidden = true;
+      } else {
+        secBreadth.hidden = false;
+        document.getElementById("el-breadth-scope").textContent = toText(br.scopeLabel || ("共 " + bSum.toLocaleString("en-US") + " 只"));
+        function addSeg(cls, n) {
+          if (n <= 0) return;
+          var s = document.createElement("div");
+          s.className = cls;
+          s.style.width = ((n / bSum) * 100).toFixed(2) + "%";
+          bar.appendChild(s);
+        }
+        addSeg("breadth-up", bUp);
+        addSeg("breadth-flat", bFlat);
+        addSeg("breadth-down", bDown);
+        [["上涨 ", bUp, "tone-up"], ["平盘 ", bFlat, "tone-neutral"], ["下跌 ", bDown, "tone-down"]].forEach(function (g) {
+          var sp = document.createElement("span");
+          sp.append(document.createTextNode(g[0]));
+          var st = document.createElement("strong");
+          st.className = g[2];
+          st.textContent = g[1].toLocaleString("en-US");
+          sp.appendChild(st);
+          numsEl.appendChild(sp);
+        });
+        if (Array.isArray(br.distribution) && br.distribution.length) {
+          dw.hidden = false;
+          var maxC = Math.max.apply(null, br.distribution.map(function (x) { return Number(x.count) || 0; }).concat([1]));
+          br.distribution.forEach(function (d) {
+            var col = document.createElement("div"); col.className = "dist-col";
+            var cnt = document.createElement("div"); cnt.className = "dist-cnt"; cnt.textContent = String(Number(d.count) || 0);
+            var bw = document.createElement("div"); bw.className = "dist-bar-wrap";
+            var b = document.createElement("div"); b.className = "dist-bar";
+            b.style.height = Math.max(4, Math.round(((Number(d.count) || 0) / maxC) * 44)) + "px";
+            b.style.background = d.tone === "up" ? "var(--market-up-text)" : d.tone === "down" ? "var(--market-down-text)" : "var(--market-flat-500)";
+            bw.appendChild(b);
+            var lb = document.createElement("div"); lb.className = "dist-lbl"; lb.textContent = toText(d.label);
+            col.append(cnt, bw, lb);
+            dw.appendChild(col);
+          });
+        } else {
+          dw.hidden = true;
+        }
+        document.getElementById("el-breadth-note").textContent = toText(br.footnote);
+      }
+    }
+
+    function renderIndustries(host) {
+      var ind = data.industries || {};
+      var sub = document.createElement("div"); sub.className = "sub-tabs";
+      [["leaders", "领涨行业"], ["laggards", "垫底行业"]].forEach(function (pair) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "sub-btn" + (activeIndMode === pair[0] ? " is-active" : "");
+        b.textContent = pair[1];
+        b.addEventListener("click", function () { activeIndMode = pair[0]; renderStruct(); });
+        sub.appendChild(b);
+      });
+      host.appendChild(sub);
+      var list = Array.isArray(ind[activeIndMode]) ? ind[activeIndMode] : [];
+      if (!list.length) {
+        var emp = document.createElement("div"); emp.className = "empty-state"; emp.textContent = "本轮接口未返回该方向行业数据";
+        host.appendChild(emp);
+      } else {
+        var maxAbs = Math.max.apply(null, list.map(function (x) { return Math.abs(Number(x.changePct) || 0); }).concat([0.5]));
+        list.forEach(function (x) {
+          var item = document.createElement("div"); item.className = "ind-item";
+          var top = document.createElement("div"); top.className = "ind-top";
+          var nm = document.createElement("span"); nm.className = "ind-name"; nm.textContent = toText(x.name);
+          var pct = Number(x.changePct);
+          var pc = document.createElement("span"); pc.className = "ind-pct " + pctTone(pct); pc.textContent = fmtPct(pct);
+          top.append(nm, pc);
+          var track = document.createElement("div"); track.className = "ind-track";
+          var fill = document.createElement("div"); fill.className = "ind-fill";
+          fill.style.width = Math.min(100, Math.max(4, (Math.abs(pct || 0) / maxAbs) * 100)).toFixed(1) + "%";
+          fill.style.background = pct > 0 ? "var(--market-up-text)" : pct < 0 ? "var(--market-down-text)" : "var(--market-flat-500)";
+          track.appendChild(fill);
+          var meta = document.createElement("div"); meta.className = "ind-meta";
+          var m1 = document.createElement("span"); m1.textContent = toText(x.meta);
+          var m2 = document.createElement("span"); m2.textContent = toText(x.amountText);
+          meta.append(m1, m2);
+          item.append(top, track, meta);
+          host.appendChild(item);
+        });
+      }
+      if (toText(ind.footnote).trim()) {
+        var fn = document.createElement("p"); fn.className = "footnote"; fn.textContent = toText(ind.footnote);
+        host.appendChild(fn);
+      }
+    }
+
+    function renderLeaders(host) {
+      var ld = data.leaders || {};
+      if (ld.temperature && (ld.temperature.score !== undefined || ld.temperature.note)) {
+        var tb = document.createElement("div"); tb.className = "temp-box";
+        var sc = document.createElement("div"); sc.className = "temp-score";
+        sc.textContent = ld.temperature.score !== null && ld.temperature.score !== undefined ? toText(ld.temperature.score) : "—";
+        var mt = document.createElement("div"); mt.className = "temp-meta";
+        var l1 = document.createElement("div"); l1.style.fontWeight = "700"; l1.textContent = "市场温度计" + (ld.temperature.label ? " · " + toText(ld.temperature.label) : "");
+        var l2 = document.createElement("div"); l2.textContent = toText(ld.temperature.note);
+        mt.append(l1, l2);
+        tb.append(sc, mt);
+        host.appendChild(tb);
+      }
+      if (toText(ld.notice).trim()) {
+        var nb = document.createElement("div"); nb.className = "notice-box notice-warn"; nb.textContent = toText(ld.notice);
+        host.appendChild(nb);
+      }
+      var items = Array.isArray(ld.items) ? ld.items : [];
+      if (!items.length) {
+        var emp = document.createElement("div"); emp.className = "empty-state"; emp.textContent = "当前无已就绪龙头明细条目";
+        host.appendChild(emp);
+        return;
+      }
+      items.forEach(function (it) {
+        var row = document.createElement("div"); row.className = "list-row";
+        var left = document.createElement("div"); left.className = "list-left";
+        var tl = document.createElement("div"); tl.className = "list-title-line";
+        var nm = document.createElement("span"); nm.className = "list-name"; nm.textContent = toText(it.name);
+        tl.appendChild(nm);
+        if (it.code) { var cd = document.createElement("span"); cd.className = "list-code"; cd.textContent = toText(it.code); tl.appendChild(cd); }
+        if (it.tag) { var tg = document.createElement("span"); tg.className = "tag-chip"; tg.textContent = toText(it.tag); tl.appendChild(tg); }
+        var sb = document.createElement("div"); sb.className = "list-sub"; sb.textContent = toText(it.meta);
+        left.append(tl, sb);
+        var right = document.createElement("div"); right.className = "list-right";
+        if (it.changePct !== undefined && it.changePct !== null) {
+          var mt = document.createElement("div"); mt.className = "list-metric " + pctTone(Number(it.changePct)); mt.textContent = fmtPct(it.changePct);
+          right.appendChild(mt);
+        }
+        if (it.rightSub) {
+          var ms = document.createElement("div"); ms.className = "list-metric-sub"; ms.textContent = toText(it.rightSub);
+          right.appendChild(ms);
+        }
+        row.append(left, right);
+        host.appendChild(row);
+      });
+    }
+
+    function renderRankings(host) {
+      var rk = data.rankings || {};
+      var groups = Array.isArray(rk.groups) ? rk.groups : [];
+      if (!groups.length) {
+        var emp = document.createElement("div"); emp.className = "empty-state"; emp.textContent = "本轮接口未返回个股榜单";
+        host.appendChild(emp);
+        return;
+      }
+      if (activeRankIdx >= groups.length) activeRankIdx = 0;
+      var sub = document.createElement("div"); sub.className = "sub-tabs";
+      groups.forEach(function (g, idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "sub-btn" + (idx === activeRankIdx ? " is-active" : "");
+        b.textContent = toText(g.label);
+        b.addEventListener("click", function () { activeRankIdx = idx; renderStruct(); });
+        sub.appendChild(b);
+      });
+      host.appendChild(sub);
+      var rows = Array.isArray(groups[activeRankIdx].rows) ? groups[activeRankIdx].rows : [];
+      if (!rows.length) {
+        var emp2 = document.createElement("div"); emp2.className = "empty-state"; emp2.textContent = "该榜单暂无数据";
+        host.appendChild(emp2);
+        return;
+      }
+      rows.forEach(function (r, idx) {
+        var row = document.createElement("div"); row.className = "list-row";
+        var left = document.createElement("div"); left.className = "list-left";
+        var tl = document.createElement("div"); tl.className = "list-title-line";
+        var idxEl = document.createElement("span"); idxEl.className = "list-code"; idxEl.textContent = String(idx + 1) + ".";
+        var nm = document.createElement("span"); nm.className = "list-name"; nm.textContent = toText(r.name);
+        tl.append(idxEl, nm);
+        if (r.code) { var cd = document.createElement("span"); cd.className = "list-code"; cd.textContent = toText(r.code); tl.appendChild(cd); }
+        left.appendChild(tl);
+        if (r.sub) { var sb = document.createElement("div"); sb.className = "list-sub"; sb.textContent = toText(r.sub); left.appendChild(sb); }
+        var right = document.createElement("div"); right.className = "list-right";
+        var mt = document.createElement("div"); mt.className = "list-metric " + toneClass(r.tone); mt.textContent = toText(r.metric);
+        right.appendChild(mt);
+        if (r.rightSub) { var ms = document.createElement("div"); ms.className = "list-metric-sub"; ms.textContent = toText(r.rightSub); right.appendChild(ms); }
+        row.append(left, right);
+        host.appendChild(row);
+      });
+    }
+
+    function renderAfterHours(host) {
+      var ah = data.afterHours || {};
+      if (toText(ah.headline).trim()) {
+        var nb = document.createElement("div");
+        nb.className = "notice-box " + (ah.status === "aligned" ? "notice-ok" : "notice-warn");
+        nb.textContent = toText(ah.headline);
+        host.appendChild(nb);
+      }
+      var items = Array.isArray(ah.items) ? ah.items : [];
+      if (!items.length) {
+        var emp = document.createElement("div"); emp.className = "empty-state"; emp.textContent = "暂无盘后增强补充记录";
+        host.appendChild(emp);
+        return;
+      }
+      items.forEach(function (it) {
+        var box = document.createElement("div"); box.className = "ah-item";
+        var t = document.createElement("div"); t.className = "ah-title"; t.textContent = toText(it.title);
+        var d = document.createElement("div"); d.className = "ah-detail"; d.textContent = toText(it.detail);
+        box.append(t, d);
+        host.appendChild(box);
+      });
+    }
+
+    function renderStruct() {
+      var tb = document.getElementById("el-main-tabs");
+      tb.replaceChildren();
+      mainTabs.forEach(function (t) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn" + (activeMain === t.id ? " is-active" : "");
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", activeMain === t.id ? "true" : "false");
+        btn.textContent = t.label;
+        btn.addEventListener("click", function () { activeMain = t.id; renderStruct(); });
+        tb.appendChild(btn);
+      });
+      var body = document.getElementById("el-tab-body");
+      body.replaceChildren();
+      if (activeMain === "industries") renderIndustries(body);
+      else if (activeMain === "leaders") renderLeaders(body);
+      else if (activeMain === "rankings") renderRankings(body);
+      else renderAfterHours(body);
+    }
+    function renderAll(nextData) {
+      if (nextData && typeof nextData === "object") data = nextData;
+      renderHeaderAndMetrics();
+      renderStruct();
+      ZLT.renderFooterAndClone(data, {
+        disclaimer: "本页面由创作者基于智量通数据工具自主生成，仅供客观数据与可视化展示，不构成任何投资建议、收益承诺或买卖依据。",
+        prompt: "请使用智量通（zlt-quant）最新交易日真实数据复刻今日 A 股收盘复盘互动网页。"
+      });
+      ZLT.markReady();
+    }
+
+    renderAll(data);
+    ZLT.initLiveRefresh({ getData: function () { return data; }, onSnapshot: renderAll, syncedToast: "已同步最新快照" });
+  })();
+  </script>
+</body>
+</html>

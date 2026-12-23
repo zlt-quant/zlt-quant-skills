@@ -1,0 +1,24 @@
+{
+  "version": 3,
+  "check_interval_seconds": 3,
+  "scope": {
+    "mode": "all_positions",
+    "symbols": []
+  },
+  "stop_loss_enabled": true,
+  "stop_loss_pct": 5,
+  "take_profit_enabled": true,
+  "take_profit_pct": 10,
+  "simulation": {
+    "initial_cash": 200000,
+    "positions": [
+      {
+        "symbol": "sz000001",
+        "quantity": 10000
+      }
+    ]
+  },
+  "trigger_basis": "cost",
+  "order_type": "market",
+  "limit_prices": {}
+}

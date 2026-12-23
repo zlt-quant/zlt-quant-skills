@@ -1,0 +1,16 @@
+{
+  "algorithm_id": "B06",
+  "entry_file": "main.py",
+  "name": "固定止盈止损（扩展版）",
+  "status": "reference-not-adapted",
+  "config_version": 3,
+  "state_version": 1,
+  "implementation": "单main.py，历史内存演示",
+  "simulation_live": "not-verified",
+  "persistence": false,
+  "restart_resume": false,
+  "scheduler": "existing-Schedule-cron",
+  "live_enabled": false,
+  "verification": "来源业务参考；在使用者目标环境未验证",
+  "reference_algorithm": "B06"
+}

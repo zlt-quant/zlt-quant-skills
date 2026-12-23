@@ -1,0 +1,1117 @@
+/* ZLT UI 公共样式，生成文件，请勿手工编辑。
+   权威源：colors_and_type.css + styles/zlt-common.css */
+
+/* ============================================================
+   智量通 ZLT — Colors & Type tokens
+   Use these CSS vars across all surfaces. Light theme is default;
+   .dark on <html> or any ancestor switches to dark.
+   ============================================================ */
+
+/* ---------- Web fonts ----------
+   Canonical stack:
+     CN + Latin: HarmonyOS Sans SC  (Huawei, free for commercial use)
+     Numerals/code: JetBrains Mono  (SIL OFL 1.1)
+   Both are self-hosted — Google Fonts is intermittently blocked in mainland
+   China.
+
+   Default deployment is OS fonts. The HarmonyOS @font-face rules below each
+   check local() first, so an OS-installed copy resolves without a network
+   hop, and the fallback chain (PingFang SC / Microsoft YaHei / Hiragino
+   Sans GB) covers users who don't have HarmonyOS installed — which is most
+   of them. This is what every major CN trading platform (Tongdaxin, Wind,
+   Choice) does.
+
+   For surfaces needing pixel-consistency (marketing slides, brand-critical
+   exports, kiosk), pick a path documented in fonts/README.md:
+     - Tight custom subset (~2 MB total, 4 weights) via pyftsubset
+     - Full splitted bundle (~30 MB total, ~574 chunks) via cn-font-split
+   Drop the resulting woff2 files in fonts/ and they resolve via these
+   @font-face rules.
+
+   JetBrains Mono is Latin-only (~50 KB/weight × 4 = ~200 KB total) and
+   should be bundled by every consumer regardless of strategy — the 700
+   weight matters because synthetic bold on dense numeric tables is ugly. */
+
+
+
+
+
+
+/* JetBrains Mono — self-hosted, four weights including 700 so --fw-bold
+   never falls back to synthetic bold. */
+
+
+
+
+
+:root, [data-theme='light'] {
+  /* ============= Brand =============
+     Pulled directly from the logo mark.
+     Brand red is the primary identity color; brand blue is the secondary
+     and the de-facto "interactive" / link / focus color. */
+  /* Authoritative source: uploads/logos.svg paths.
+     Red  rgb(214,44,38) = #D62C26
+     Blue rgb(27,70,154) = #1B469A
+     Ink  #231916 (mono-dark lockup) */
+  --brand-red-50:  #FDF2F2;
+  --brand-red-100: #F9E1E1;
+  --brand-red-200: #F1B7B5;
+  --brand-red-300: #E78581;
+  --brand-red-400: #DE5651;
+  --brand-red-500: #D62C26;  /* primary brand red — matches logo */
+  --brand-red-600: #B62520;
+  --brand-red-700: #921E1A;
+  --brand-red-800: #6B1613;
+  --brand-red-900: #440E0C;
+
+  --brand-blue-50:  #F0F5F9;
+  --brand-blue-100: #DBE8F5;
+  --brand-blue-200: #B5D2EE;
+  --brand-blue-300: #85B7E5;
+  --brand-blue-400: #2593F4;  /* interactive hover */
+  --brand-blue-500: #1683E8;  /* primary brand blue — interactive / link / focus.
+     NOTE: since 2026-07 the token blue (#1683E8) is brighter than the logo blue
+     (#1B469A, uploads/logos.svg). Logo assets are unchanged and stay #1B469A. */
+  --brand-blue-600: #246DB2;  /* light-theme link text — 5.38:1 on white (AA body) */
+  --brand-blue-700: #1E568A;
+  --brand-blue-800: #183E62;
+  --brand-blue-900: #12273A;
+  --brand-blue-950: #0B151E;  /* near-black navy — deep brand backgrounds; caps the blue ramp */
+
+  --brand-ink:     #231916;  /* mono-dark logo ink */
+
+  /* ============= Neutrals =============
+     True-neutral ramp with a whisper of cool (Apple systemGray / Futu neutral
+     dark) — deliberately de-blued from the old slate ramp so dark surfaces
+     read as institutional near-black, not navy. Luminance matches the old
+     ramp step-for-step, so existing AA pairs hold. */
+  --neutral-0:   #FFFFFF;
+  --neutral-50:  #F7F8FA;
+  --neutral-100: #F0F2F5;
+  --neutral-200: #E3E6EA;
+  --neutral-300: #CDD2D9;
+  --neutral-400: #9BA1AB;
+  --neutral-500: #6C737D;
+  --neutral-600: #4B515A;
+  --neutral-700: #383D45;
+  --neutral-800: #24272D;
+  --neutral-900: #16181D;
+  --neutral-1000:#0C0D10;
+
+  /* ============= Market semantic =============
+     CN convention: red = up/profit, green = down/loss.
+     These map to global semantic vars below. */
+  --market-up-50:  #FDF2F2;
+  --market-up-500: #D62C26;   /* same as brand-red-500 */
+  --market-up-600: #B62520;
+
+  --market-down-50:  #ECFDF5;
+  --market-down-200: #A7F3D0; /* light emerald tint — down-badge borders, so
+                                 they don't borrow a --heat-dn ramp token */
+  --market-down-500: #059669; /* cool emerald, distinct from brand */
+  --market-down-600: #047857;
+
+  --market-flat-500: var(--neutral-500); /* neutral grey */
+  --market-up-bg:     var(--market-up-50);
+  --market-up-border: var(--brand-red-200);
+  --market-down-bg:     var(--market-down-50);
+  --market-down-border: var(--market-down-200);
+
+  /* ============= Heatmap ramps (light) =============
+     Used in correlation matrices, factor exposure, sector heatmaps.
+     Step-1 = near-zero, step-6 = extreme. Each step ≥ 1.3:1 vs neighbour.
+     Up ramp tints from brand-red-50 → brand-red-500.
+     Down ramp tints from market-down-50 → market-down-500.
+     For dark theme overrides see the .dark block — those values are
+     darker bases that step UP toward the saturated brand color. */
+  --heat-up-1: #FDF2F2;
+  --heat-up-2: #F9E1E1;
+  --heat-up-3: #F1B7B5;
+  --heat-up-4: #E78581;
+  --heat-up-5: #DE5651;
+  --heat-up-6: #D62C26;
+
+  --heat-dn-1: #ECFDF5;
+  --heat-dn-2: #D1FAE5;
+  --heat-dn-3: #A7F3D0;
+  --heat-dn-4: #6EE7B7;
+  --heat-dn-5: #34D399;
+  --heat-dn-6: #059669;
+
+  /* ============= Color-blind safety =============
+     ~5% of male traders are red/green color-blind (deutan/protan).
+     Color alone is NEVER sufficient for direction. Every market-direction
+     surface MUST carry a SECOND non-color cue:
+       1) Sign prefix:  +3.42% / -1.87% / 0.00%   (always present)
+       2) Glyph:        ▲ up · ▼ down · — flat    (Unicode, no font load)
+       3) Position:     gains stack above losses in 5档/depth boards
+       4) Pattern:      candle bodies — up = hollow ring,
+                                       down = solid fill
+                        (CN convention: 实心红 / 空心绿 — invertable
+                         per user pref but always differentiated by fill)
+     Glyph tokens below are referenced by .zlt-up-glyph / .zlt-down-glyph
+     and the helper classes further down. */
+  --glyph-up:   "\25B2";   /* ▲ BLACK UP-POINTING TRIANGLE */
+  --glyph-down: "\25BC";   /* ▼ BLACK DOWN-POINTING TRIANGLE */
+  --glyph-flat: "\2014";   /* — EM DASH */
+
+  /* ============= Functional semantic =============
+     `--info-500` and `--success-500` carry contrast caveats that bite on dark
+     surfaces — use the *-text aliases below for any text/icon use case. The
+     dark-theme block re-points the *-text aliases to AA-compliant shades. */
+  --info-500:    var(--brand-blue-500);
+  --success-500: #2E7D5B;     /* darker than --market-down-500 (#059669) so
+                                 non-market success UI never reads as 跌/loss */
+  --success-50:  #EDF7F2;
+  --success-200: #A8D5C1;
+  --warning-500: #D97706;
+  --warning-50:  #FEF3C7;  /* amber tint — warning-badge background */
+  --warning-200: #FCD34D;  /* amber border — warning-badge outline */
+  --danger-500:  #DC2626;
+  --danger-50:   #FEF2F2;
+  --danger-200:  #FECACA;
+
+  /* Text/icon aliases — use these instead of the raw -500 tokens whenever
+     the color sits on text or a stroke icon. The .dark block lifts each one
+     to an AA-compliant shade for dark surfaces. */
+  --info-text:    var(--brand-blue-600);  /* blue-500 #1683E8 is 3.51:1 on info-bg, below AA body 4.5 */
+  --success-text: var(--success-500);
+  --warning-text: #92400E;
+  --danger-text:  var(--brand-red-600);
+
+  /* ============= Surfaces (light) =============
+     Product pages use a pure-white application canvas; recessed regions and
+     table headers continue to use the neutral surface steps. */
+  --bg-app:        #FFFFFF;   /* default background for .zlt-app and .zlt-page */
+  --bg-surface-0: var(--neutral-0);     /* cards, panels */
+  --bg-surface-1: var(--neutral-100);   /* recessed / table headers */
+  --bg-surface-2: var(--neutral-200);   /* deeper recessed */
+  --bg-overlay:   rgba(12, 13, 16, 0.45);
+  --bg-hover:     var(--neutral-100);
+  --bg-active:    var(--neutral-200);
+  --bg-selected:  var(--brand-blue-50);
+  --bg-row-hover: var(--neutral-100);  /* selectable table rows — subtle gray (Apple/VSCode list hover) */
+  --bg-disabled:  var(--neutral-100);
+
+  /* ============= Foreground ============= */
+  --fg-1: var(--neutral-900); /* primary text */
+  --fg-2: var(--neutral-700); /* secondary text */
+  --fg-3: var(--neutral-500); /* tertiary / hint */
+  --fg-4: var(--neutral-400); /* disabled */
+  --fg-on-brand: var(--neutral-0);
+  --fg-link: var(--brand-blue-600);  /* blue-500 #1683E8 is only 3.86:1 on white, below AA body 4.5 */
+  --fg-link-hover: var(--brand-blue-400);
+  --fg-placeholder: var(--neutral-400);
+
+  /* ============= Borders ============= */
+  --border-subtle:  var(--neutral-100);
+  --border-default: var(--neutral-200);
+  --border-strong:  var(--neutral-300);
+  --border-focus:   var(--brand-blue-500);
+  --border-selected: var(--brand-blue-300);
+
+  /* ============= Status surfaces (light) ============= */
+  --info-bg:        var(--brand-blue-50);
+  --info-border:    var(--brand-blue-200);
+  --success-bg:     var(--success-50);
+  --success-border: var(--success-200);
+  --warning-bg:     var(--warning-50);
+  --warning-border: var(--warning-200);
+  --danger-bg:      var(--danger-50);
+  --danger-border:  var(--danger-200);
+
+  /* ============= Radii =============
+     Apple/Futu continuous-corner scale, tuned to stay terminal-crisp:
+     controls keep a tight 4px, cards & modals soften to 8px, and 12px is
+     reserved for marketing / hero sheets. Density comes from spacing,
+     not from square corners. */
+  --radius-none: 0;
+  --radius-xs:   4px;   /* inputs, buttons, default cards, inline code */
+  --radius-sm:   8px;   /* modals, large panels, popovers */
+  --radius-lg:   12px;  /* avoid in product UI — marketing / hero sheets only */
+  --radius-pill: 999px; /* chips, pills, status dots */
+
+  /* ============= Shadows =============
+     Apple-soft, layered: a tight contact shadow plus a diffuse ambient.
+     Still minimal — three tiers, no glow, no colored shadows. */
+  --shadow-none: none;
+  --shadow-sm:   0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03);
+  --shadow-md:   0 2px 6px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-lg:   0 4px 12px rgba(0, 0, 0, 0.07), 0 16px 48px rgba(0, 0, 0, 0.10);
+  /* Box-shadow focus ring — for elements where an outline would be clipped
+     (overflow:hidden containers, radius-following rings). The DEFAULT keyboard
+     ring is the outline in :focus-visible (see Accessibility), driven by the
+     --ring-focus-* tokens. */
+  --shadow-focus: 0 0 0 2px rgba(27, 70, 154, 0.4);
+
+  /* ============= Z-index scale =============
+     Use these — never invent ad-hoc z-index values. */
+  --z-base:     0;
+  --z-sticky:   100;   /* sticky table headers, status bar */
+  --z-dropdown: 1000;  /* select menus, autocomplete */
+  --z-overlay:  1100;  /* full-page scrims */
+  --z-modal:    1200;  /* dialogs */
+  --z-popover:  1300;  /* popovers anchored to triggers */
+  --z-toast:    1400;  /* notifications */
+  --z-tooltip:  1500;  /* always on top */
+
+  /* ============= Flash-on-change (price/PnL ticks) =============
+     Apply as background; fade to transparent over 200ms.
+     Used in tickers, depth boards, PnL cells. */
+  --flash-up:   rgba(214, 44, 38, 0.22);
+  --flash-down: rgba( 5,150,105, 0.22);
+  --flash-dur:  200ms;
+
+  /* ============= Chart palette =============
+     Categorical 8-color set for multi-line charts, factor exposures,
+     strategy comparisons, etc. Avoid using brand red/blue here —
+     they're reserved for market direction & nav respectively. */
+  --chart-1: var(--brand-blue-500);  /* brand blue — only when single-series & not a price */
+  --chart-2: #0EA5A4;  /* teal */
+  --chart-3: #D97706;  /* amber */
+  --chart-4: #7C3AED;  /* violet */
+  --chart-5: #DB2777;  /* magenta */
+  --chart-6: #65A30D;  /* lime */
+  --chart-7: var(--neutral-600);  /* neutral gray */
+  --chart-8: #B45309;  /* bronze */
+
+  /* Chart structural tokens */
+  --chart-grid:    var(--neutral-200);
+  --chart-axis:    var(--neutral-400);
+  --chart-axis-fg: var(--neutral-500);
+  --chart-crosshair: var(--neutral-500);
+  --chart-area-up:   rgba(214, 44, 38, 0.12);
+  --chart-area-down: rgba( 5,150,105, 0.12);
+  --chart-volume-up:   rgba(214, 44, 38, 0.55);
+  --chart-volume-down: rgba( 5,150,105, 0.55);
+  --chart-drawdown:    rgba(214, 44, 38, 0.10);
+  --chart-tooltip-bg:     var(--neutral-900);
+  --chart-tooltip-fg:     var(--neutral-50);
+  --chart-tooltip-border: var(--neutral-700);
+
+  /* ============= Code & diff =============
+     For code blocks, syntax highlighting, and diff views. */
+  --code-bg:      var(--neutral-900);
+  --code-fg:      var(--neutral-100);
+  --code-comment: var(--neutral-400);
+  --code-keyword: #C586C0;
+  --code-string:  #CE9178;
+  --code-number:  #B5CEA8;
+  --code-fn:      #DCDCAA;
+  --code-type:    #4EC9B0;
+
+  --diff-add-bg:    rgba( 5,150,105, 0.18);
+  --diff-add-fg:    #6EE7B7;
+  --diff-add-gutter:rgba( 5,150,105, 0.45);
+  --diff-del-bg:    rgba(214, 44, 38, 0.18);
+  --diff-del-fg:    #FCA5A5;
+  --diff-del-gutter:rgba(214, 44, 38, 0.45);
+
+  /* ============= Spacing (4px grid) ============= */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ============= Breakpoints =============
+     Sanctioned responsive tiers. NOTE: CSS custom properties CANNOT be used
+     inside @media conditions (`@media (max-width: var(--bp-md))` is invalid) and
+     this system has no build step, so @media queries MUST use the literal px
+     below, annotated with the token name (for example: max-width 900px uses --bp-md).
+     These vars are the canonical source (for JS / container queries / reference)
+     and `check-tokens.sh` check #5 flags any @media width not in this set. */
+  --bp-sm:  700px;   /* single-column content: router, type specimen, grids → 1 col */
+  --bp-md:  900px;   /* layout reflow: rail + top-nav hide; kit / spec / rules grids → 1 col */
+  --bp-lg: 1100px;   /* wide-content: multi-column grids (grid-3 / grid-4) → 2 col */
+
+  /* ============= Layout ============= */
+  --topbar-h: 56px;
+  --leftrail-w: 224px;
+  --leftrail-w-collapsed: 56px;
+  --rightrail-w: 320px;
+  --statusbar-h: 24px;
+  --row-h: 28px;
+  --row-h-table: 32px;
+
+  /* ============= Table cell padding =============
+     Eyeballed across components into 8/12 and 6/12; canonicalized here.
+     Pair each --cell-pad-y with the row height noted in its comment. */
+  --cell-pad-x:        12px;
+  --cell-pad-y:         8px;   /* card rows / non-tabular content */
+  --cell-pad-y-dense:   6px;   /* table rows — pairs with --row-h-table (32px) */
+  --cell-pad-y-compact: 4px;   /* depth board / ticker — pairs with --row-h (28px) */
+
+  /* ============= Focus ring =============
+     Centralized so a future a11y bump can change all rings at once. */
+  --ring-focus-width:  2px;
+  --ring-focus-offset: 2px;
+  --ring-focus-color:  var(--border-focus);
+
+  /* ============= Disabled & opacity ============= */
+  --opacity-disabled: 0.4;   /* buttons, inputs, icons in disabled state */
+  --opacity-muted:    0.6;   /* secondary glyphs (e.g. flat dash) */
+  --opacity-overlay-veil: 0.04;  /* heatmap chart-area tints, hover veils */
+
+  /* ============= Blur =============
+     Encoded as 0 on purpose — institutional finance UIs avoid backdrop-filter
+     to keep tables crisp and remain GPU-light on multi-monitor desks.
+     If a one-off needs blur, override locally; do NOT change the token. */
+  --blur-scrim:   0;
+  --blur-popover: 0;
+  --blur-tooltip: 0;
+
+  /* ============= Scrollbars =============
+     Dense tables show scrollbars constantly — designed, not browser-default.
+     Width tuned to avoid eating column space. WebKit + Firefox both honored. */
+  --scrollbar-w:        10px;
+  --scrollbar-track:    transparent;
+  --scrollbar-thumb:    var(--neutral-300);
+  --scrollbar-thumb-hover: var(--neutral-400);
+  --scrollbar-radius:   var(--radius-pill);
+
+  /* ============= Text selection ============= */
+  --selection-bg: rgba(27, 70, 154, 0.22);
+  --selection-fg: var(--fg-1);
+
+  /* ============= Motion =============
+     Finance UIs are read by professionals at high info density. Motion's
+     job is to disambiguate state changes — never to decorate. Every value
+     ≤ 320ms; nothing should feel "animated", everything should feel "fast".
+     Always pair with `prefers-reduced-motion` (handled globally above). */
+
+  /* Easing — three curves cover all needs */
+  --ease-out:    cubic-bezier(0.2, 0, 0, 1);     /* default — entries, expansions */
+  --ease-in:     cubic-bezier(0.4, 0, 1, 1);     /* exits — dismiss, collapse */
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);   /* sustained — slides, drawers */
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1); /* used SPARINGLY — toasts only */
+
+  /* Durations — six steps, named by intent not by length */
+  --dur-instant: 80ms;   /* hover/active state, tooltip show, color flash */
+  --dur-micro:   120ms;  /* button press, checkbox tick, chip toggle */
+  --dur-base:    200ms;  /* default — most enter/exit */
+  --dur-panel:   240ms;  /* drawer, popover, dropdown */
+  --dur-slow:    320ms;  /* full-page transitions, modal */
+  --dur-flash:   200ms;  /* price flash-on-change (matches --flash-dur) */
+
+  /* Motion tokens by use case — components reference these, not raw vars */
+  --motion-hover:    var(--dur-instant) var(--ease-out);
+  --motion-press:    var(--dur-micro) var(--ease-out);
+  --motion-fade:     var(--dur-base) var(--ease-out);
+  --motion-slide:    var(--dur-panel) var(--ease-out);
+  --motion-modal:    var(--dur-slow) var(--ease-out);
+  --motion-collapse: var(--dur-panel) var(--ease-in);
+  --motion-tick:     var(--dur-flash) linear; /* price/number changes — linear avoids "bounce" */
+
+  /* Distance — keep transforms tight; over-travel feels sluggish in dense UIs */
+  --motion-dist-sm: 4px;   /* hover lifts, button press */
+  --motion-dist-md: 8px;   /* dropdown, tooltip */
+  --motion-dist-lg: 16px;  /* drawer slide-in distance for fade-up */
+
+  /* ============= Type families ============= */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+               Cantarell, Ubuntu, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+               'DejaVu Sans', sans-serif;
+  --font-display: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+                  Cantarell, Ubuntu, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+                  'DejaVu Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+
+  /* ============= Type sizes (rem-friendly px) ============= */
+  --fs-xs:   11px;  /* status bar, captions */
+  --fs-sm:   12px;  /* table rows, dense data */
+  --fs-base: 13px;  /* default body in product */
+  --fs-md:   14px;  /* emphasized body / labels */
+  --fs-lg:   16px;  /* section titles */
+  --fs-xl:   20px;  /* page titles */
+  --fs-2xl:  24px;  /* H2 */
+  --fs-3xl:  32px;  /* H1 (marketing-ish) */
+  --fs-4xl:  44px;  /* hero only */
+
+  /* Role-based aliases — point components at these so we can re-tune
+     globally without grep-replacing every fs-sm reference. */
+  --fs-data:    var(--fs-sm);   /* tabular-num data in tables / depth boards */
+  --fs-caption: var(--fs-xs);   /* timestamps, hints, status bar */
+  --fs-ui:      var(--fs-base); /* default UI body */
+  --fs-label:   var(--fs-md);   /* form labels, KPI labels */
+
+  /* ============= Type weights ============= */
+  --fw-light:   300;
+  --fw-regular: 400;
+  --fw-medium:  500;
+  --fw-semibold:600;
+  --fw-bold:    700;
+
+  /* ============= Line heights ============= */
+  --lh-tight: 1.2;
+  --lh-base:  1.5;
+  --lh-loose: 1.7;
+}
+
+/* ============= Dark theme =============
+   Futu-style institutional dark: neutral near-black canvas (#0C0D10) with
+   luminance-stepped gray surfaces — no navy cast. Brand & market overrides:
+   - brand-red-500 #D62C26 fails AA on dark surfaces (~3.5:1 on bg-app).
+     Shift to red-400 #DE5651 for body text and chips.
+     Keep #D62C26 for filled buttons/candles where the bg is the brand red itself.
+   - brand-blue-500 #1683E8 is reserved for interactive fills. Use
+     blue-300 #85B7E5 for links/nav text on dark; keep blue-500 only as
+     fill background.
+   - market-down text/fill lift to emerald #10B981; raw #059669 stays only
+     for chart-area / volume / diff fills that aren't text.
+   - Border default lifts one step so hairlines stay visible. */
+.dark:not([data-theme='light']), [data-theme='dark'] {
+  --bg-app:        var(--neutral-1000);
+  --bg-surface-0: var(--neutral-900);
+  --bg-surface-1: var(--neutral-800);
+  --bg-surface-2: var(--neutral-700);
+  --bg-overlay:   rgba(0, 0, 0, 0.6);
+  --bg-hover:     var(--neutral-800);
+  --bg-active:    var(--neutral-700);
+  --bg-selected:  var(--neutral-800);
+  /* Row hover sits between surface-0 and the locked selected shade — without
+     this mid step, dark hover and selection render as the identical gray. */
+  --bg-row-hover: #1D2026;
+  --bg-disabled:  var(--neutral-800);
+
+  --fg-1: var(--neutral-50);
+  --fg-2: var(--neutral-300);
+  --fg-3: var(--neutral-400);
+  --fg-4: var(--neutral-600);
+  --fg-link: var(--brand-blue-300);
+  --fg-link-hover: var(--brand-blue-200);
+  --fg-placeholder: var(--neutral-500);
+
+  --border-subtle:  var(--neutral-800);
+  --border-default: var(--neutral-700);
+  --border-strong:  var(--neutral-600);
+  --border-focus:   var(--brand-blue-300);
+  --border-selected: var(--brand-blue-400);
+
+  --shadow-sm:   0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md:   0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg:   0 12px 32px rgba(0, 0, 0, 0.6);
+
+  /* Dark-mode market & brand text colors (use these for text/icons,
+     NOT for backgrounds). Backgrounds keep the original brand inks. */
+  --market-up-text:   #DE5651;  /* red-400  — 5.14:1 on bg-app (check-contrast.sh) */
+  --market-down-text: #10B981;  /* emerald  — 7.66:1 on bg-app (check-contrast.sh) */
+  --brand-blue-text:  #85B7E5;  /* blue-300 — 9.16:1 on bg-app (check-contrast.sh) */
+
+  /* Functional semantic text on dark — same role as the *-text market tokens.
+     --info-500 (#1683E8) is less legible than blue-300 in dense text hierarchy;
+     --success-500 (#2E7D5B) hits ~3.0:1 and also needs lifting for text use. */
+  --info-text:    var(--brand-blue-text); /* #85B7E5 — 9.16:1 on bg-app */
+  --success-text: #4ADE80;                /* lifted green — 9.2:1 on bg-app */
+  --warning-text: #FBBF24;                /* lifted amber — 9.8:1 on bg-app */
+  --danger-text:  #F87171;                /* lifted red   — 5.6:1 on bg-app */
+
+  --info-bg:        var(--brand-blue-900);
+  --info-border:    var(--brand-blue-700);
+  --success-bg:     #123528;
+  --success-border: var(--success-500);
+  --warning-bg:     #3B2505;
+  --warning-border: #92400E;
+  --danger-bg:      #3B1212;
+  --danger-border:  #991B1B;
+
+  /* Candle / fill inks — graphical elements need ≥3:1 against chart bg.
+     Lifted vs light theme so red body remains readable on #0C0D10. */
+  --market-up-fill:   #D8413C;  /* candle body up,   4.6:1 on bg */
+  --market-down-fill: #10B981;  /* candle body down, 8.0:1 on bg */
+  --market-up-bg:     var(--heat-up-1);
+  --market-up-border: var(--heat-up-3);
+  --market-down-bg:     var(--heat-dn-1);
+  --market-down-border: var(--heat-dn-3);
+
+  /* Heatmap ramps (dark) — each step ≥1.3:1 vs neighbor.
+     Step-0 reads as "near-zero", step-5 as "extreme". */
+  --heat-up-1:  #3A1714;
+  --heat-up-2:  #5B1F1B;
+  --heat-up-3:  #7E2722;
+  --heat-up-4:  #A22D27;
+  --heat-up-5:  #C8332C;
+  --heat-up-6:  #DE5651;
+
+  --heat-dn-1:  #0E2A1F;
+  --heat-dn-2:  #114030;
+  --heat-dn-3:  #13573F;
+  --heat-dn-4:  #147150;
+  --heat-dn-5:  #0E9669;
+  --heat-dn-6:  #10B981;
+
+  --flash-up:   rgba(222, 86, 81, 0.28);
+  --flash-down: rgba( 16,185,129, 0.28);
+
+  --chart-grid:    var(--neutral-800);
+  --chart-axis:    var(--neutral-700);
+  --chart-axis-fg: var(--neutral-400);
+  --chart-crosshair: var(--neutral-400);
+  --chart-area-up:   rgba(222, 86, 81, 0.16);
+  --chart-area-down: rgba(16, 185, 129, 0.16);
+  --chart-volume-up:   rgba(222, 86, 81, 0.58);
+  --chart-volume-down: rgba(16, 185, 129, 0.58);
+  --chart-drawdown:    rgba(222, 86, 81, 0.14);
+  --chart-tooltip-bg:     var(--neutral-800);
+  --chart-tooltip-fg:     var(--neutral-50);
+  --chart-tooltip-border: var(--neutral-600);
+
+  --code-bg: var(--neutral-1000);
+  --code-fg: var(--neutral-100);
+  --scrollbar-thumb: var(--neutral-700);
+  --scrollbar-thumb-hover: var(--neutral-600);
+  --selection-bg: rgba(123, 148, 196, 0.30);
+  --selection-fg: var(--neutral-0);
+}
+
+/* ============= VSCode-dark variant =============
+   Apply IN ADDITION to .dark, i.e.  <html class="dark theme-vscode-dark">.
+   The .dark block above provides the AA-lifted text / market / heatmap
+   colors (red-400 up-text, blue-300 links, emerald down). This block
+   re-skins surfaces + borders + fg to match VSCode editor chrome
+   (#1E1E1E / #252526 / #2D2D30) so panels embedded inside the VSCode
+   shell blend with host chrome — without this overlay the dark neutral
+   surfaces from .dark create a visible seam at the webview boundary
+   and inflate every nested surface into a "dashboard card".
+
+   Use for: any webview / panel rendered inside the VSCode (or Cursor,
+   VSCodium, etc.) shell. Do NOT use for standalone product dashboards
+   — those keep the neutral ramp from .dark above. */
+.theme-vscode-dark, [data-theme='vscode-dark'] {
+  --bg-app:       #1E1E1E;  /* editor pane / webview body */
+  --bg-surface-0: #252526;  /* sidebar / activity bar / cards */
+  --bg-surface-1: #2D2D30;  /* recessed / table headers */
+  --bg-surface-2: #37373D;  /* deeper recessed / list-item active */
+
+  --border-subtle:  #2D2D30;
+  --border-default: #3C3C3C;
+  --border-strong:  #5A5A5A;
+
+  --fg-1: #CCCCCC;  /* VSCode default editor fg */
+  --fg-2: #9D9D9D;
+  --fg-3: #6E6E6E;
+  --fg-4: #4D4D4D;
+
+  /* Code blocks sit flush with the editor pane (not on surface-0) so
+     inline code reads as "inside the editor", not "in a card". This
+     also fixes the .dark-only bug where --code-bg and --bg-surface-0
+     both resolved to --neutral-900 → code blocks were indistinguishable
+     from their host card except via border. */
+  --code-bg: #1E1E1E;
+  --code-fg: #CCCCCC;
+}
+
+/* ============= VSCode-light variant =============
+   Symmetric with theme-vscode-dark. Apply via <html class="theme-vscode-light">
+   on the :root light defaults (no .light parent class — light IS the default).
+   Re-skins surfaces + borders + fg to match VSCode's light editor chrome
+   (#FFFFFF / #F3F3F3 / #ECECEC / #E5E5E5) so a webview embedded in a light
+   VSCode shell blends with host chrome instead of creating a seam at
+   the webview boundary.
+
+   Use for: any webview / panel rendered inside a light-theme VSCode (or
+   Cursor, VSCodium, etc.) shell. Do NOT use for standalone product
+   dashboards — those keep the neutral ramp from :root above. */
+.theme-vscode-light, [data-theme='vscode-light'] {
+  --bg-app:       #FFFFFF;   /* editor.background */
+  --bg-surface-0: #F3F3F3;   /* sideBar.background */
+  --bg-surface-1: #ECECEC;   /* activityBar.background */
+  --bg-surface-2: #E5E5E5;   /* tab inactive / recessed */
+
+  --border-subtle:  #E5E5E5;
+  --border-default: #D4D4D4;  /* editorWidget.border */
+  --border-strong:  #BBBBBB;
+
+  --fg-1: #1F1F1F;  /* editor.foreground */
+  --fg-2: #424242;  /* descriptionForeground */
+  --fg-3: #6E6E6E;
+  --fg-4: #8E8E8E;
+
+  /* Code blocks sit flush with the editor pane (mirrors theme-vscode-dark
+     behavior — inline code reads as "inside the editor", not "in a card"). */
+  --code-bg: #F3F3F3;
+  --code-fg: #1F1F1F;
+}
+
+/* Light-theme defaults for direction-specific text and fills. Explicit
+   data-theme wins when legacy .dark and a modern theme attribute coexist. */
+:root:not(.dark):not([data-theme='dark']), [data-theme='light'] {
+  --market-up-text:   var(--market-up-500);
+  --market-down-text: var(--market-down-500);
+  --brand-blue-text:  var(--brand-blue-500);
+  --market-up-fill:   var(--market-up-500);
+  --market-down-fill: var(--market-down-500);
+}
+
+/* ============================================================
+   Accessibility
+   ============================================================ */
+
+/* Keyboard focus ring — only when focus came from keyboard, not click.
+   Always visible since this is a keyboard-heavy product. */
+:focus { outline: none; }
+:focus-visible {
+  outline: var(--ring-focus-width) solid var(--ring-focus-color);
+  outline-offset: var(--ring-focus-offset);
+  border-radius: var(--radius-xs);
+}
+/* Text-entry controls (input / textarea / select) do NOT draw the outer
+   ring: the --border-focus border shift is sufficient indication inside a
+   field, and rings around every input read as noise in dense forms.
+   Buttons, links, rows, switches keep the 2px ring. */
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+/* Reduced motion — respect user OS preference.
+   Kills flash-on-change tints, skeleton shimmer, and most transitions.
+   Tickers stay readable; only the animation is suppressed. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  :root {
+    --flash-up:   transparent;
+    --flash-down: transparent;
+    --flash-dur:  0ms;
+  }
+}
+
+/* ============================================================
+   Semantic element classes (use these in markup)
+   ============================================================ */
+
+.zlt-h1 {
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--fg-1);
+  letter-spacing: -0.01em;
+}
+.zlt-h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--fg-1);
+  letter-spacing: -0.005em;
+}
+.zlt-h3 {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--fg-1);
+}
+.zlt-h4 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-base);
+  color: var(--fg-1);
+}
+.zlt-page-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--fg-1);
+}
+.zlt-section-title {
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-base);
+  color: var(--fg-1);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.zlt-body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-base);
+  color: var(--fg-1);
+}
+.zlt-body-sm {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-base);
+  color: var(--fg-2);
+}
+.zlt-label {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-base);
+  color: var(--fg-2);
+}
+.zlt-caption {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-base);
+  color: var(--fg-3);
+}
+.zlt-mono, .zlt-numeric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  letter-spacing: 0;
+}
+.zlt-ticker {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+}
+.zlt-code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  background: var(--bg-surface-1);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  color: var(--fg-1);
+}
+
+/* Market direction helpers — use the *-text tokens so dark theme
+   automatically lifts to AA-compliant shades.
+   COLOR-BLIND SAFETY: bare color is never sufficient. Pair with a sign
+   prefix (+/-) on every value AND, when the value stands alone (KPI,
+   ticker, price tile, depth row), a glyph via .zlt-up-glyph /
+   .zlt-down-glyph or the .zlt-up--cue / .zlt-down--cue helpers. */
+.zlt-up    { color: var(--market-up-text);   }
+.zlt-down  { color: var(--market-down-text); }
+.zlt-flat  { color: var(--market-flat-500);  }
+
+/* ▲ ▼ — glyph helpers. Auto-prepend the directional triangle so a
+   color-blind reader can disambiguate at a glance. Use on standalone
+   values (price tiles, KPI cards, ticker rows). For dense table cells
+   prefer the sign prefix alone — glyphs in every cell add noise. */
+.zlt-up-glyph::before    { content: var(--glyph-up);   margin-right: 4px; font-size: 0.85em; }
+.zlt-down-glyph::before  { content: var(--glyph-down); margin-right: 4px; font-size: 0.85em; }
+.zlt-flat-glyph::before  { content: var(--glyph-flat); margin-right: 4px; font-size: 0.85em; opacity: var(--opacity-muted); }
+
+/* Combined: color + glyph in one class. */
+.zlt-up--cue   { color: var(--market-up-text);   }
+.zlt-up--cue::before   { content: var(--glyph-up);   margin-right: 4px; font-size: 0.85em; }
+.zlt-down--cue { color: var(--market-down-text); }
+.zlt-down--cue::before { content: var(--glyph-down); margin-right: 4px; font-size: 0.85em; }
+.zlt-flat--cue { color: var(--market-flat-500);  }
+.zlt-flat--cue::before { content: var(--glyph-flat); margin-right: 4px; font-size: 0.85em; opacity: var(--opacity-muted); }
+
+/* Visually hide content but keep it for screen readers. */
+.zlt-sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0);
+  white-space: nowrap; border: 0;
+}
+
+/* Disabled state — apply to ANY interactive element to dim it consistently. */
+.zlt-is-disabled,
+[disabled].zlt-disable,
+[aria-disabled="true"].zlt-disable {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 应用原生滚动条统一使用主题令牌，Monaco 保留编辑器自身滚动体系。 */
+:where(html, body, body :not(.monaco-editor, .monaco-editor *)) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+:where(html, body, body :not(.monaco-editor, .monaco-editor *))::-webkit-scrollbar {
+  width: var(--scrollbar-w);
+  height: var(--scrollbar-w);
+}
+
+:where(html, body, body :not(.monaco-editor, .monaco-editor *))::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+:where(html, body, body :not(.monaco-editor, .monaco-editor *))::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: var(--scrollbar-radius);
+}
+
+:where(html, body, body :not(.monaco-editor, .monaco-editor *))::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+:where(.monaco-editor, .monaco-editor *) {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+/* ============================================================
+   ZLT 框架无关公共组件
+   公共选择器统一使用 zlt- 前缀，并消费权威设计令牌。
+   ============================================================ */
+
+.zlt-app {
+  min-height: 100%;
+  background: var(--bg-app);
+  color: var(--fg-1);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+}
+
+.zlt-app,
+.zlt-app *,
+.zlt-app *::before,
+.zlt-app *::after {
+  box-sizing: border-box;
+}
+
+.zlt-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  letter-spacing: 0;
+}
+
+.zlt-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.zlt-cluster {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.zlt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-2);
+}
+
+.zlt-card {
+  min-width: 0;
+  padding: var(--space-2);
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+  box-shadow: none;
+}
+
+.zlt-button {
+  --zlt-button-bg: var(--bg-surface-0);
+  --zlt-button-border: var(--border-default);
+  --zlt-button-fg: var(--fg-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-md);
+  padding: 0 var(--space-3);
+  color: var(--zlt-button-fg);
+  background: var(--zlt-button-bg);
+  border: 1px solid var(--zlt-button-border);
+  border-radius: var(--radius-xs);
+  box-shadow: none;
+  font: inherit;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: filter var(--motion-fast) var(--ease-out);
+}
+
+.zlt-button--primary {
+  --zlt-button-bg: var(--brand-blue-500);
+  --zlt-button-border: var(--brand-blue-500);
+  --zlt-button-fg: var(--fg-on-brand);
+}
+
+.zlt-button--danger {
+  --zlt-button-bg: var(--brand-red-500);
+  --zlt-button-border: var(--brand-red-500);
+  --zlt-button-fg: var(--fg-on-brand);
+}
+
+.zlt-button:not(:disabled):not(.zlt-is-disabled):hover {
+  filter: brightness(1.08);
+}
+
+.zlt-button--primary:not(:disabled):not(.zlt-is-disabled):hover {
+  --zlt-button-bg: var(--brand-blue-400);
+  --zlt-button-border: var(--brand-blue-400);
+  filter: none;
+}
+
+.zlt-button--danger:not(:disabled):not(.zlt-is-disabled):hover {
+  --zlt-button-bg: var(--brand-red-400);
+  --zlt-button-border: var(--brand-red-400);
+  filter: none;
+}
+
+.zlt-button:not(:disabled):not(.zlt-is-disabled):active {
+  filter: brightness(0.96);
+}
+
+.zlt-button:focus-visible {
+  outline: var(--ring-focus-width) solid var(--ring-focus-color);
+  outline-offset: var(--ring-focus-offset);
+}
+
+.zlt-button:disabled,
+.zlt-button.zlt-is-disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.zlt-field {
+  width: 100%;
+  min-height: var(--control-h-md);
+  padding: 0 var(--space-2);
+  color: var(--fg-1);
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+  box-shadow: none;
+  font: inherit;
+  letter-spacing: 0;
+}
+
+textarea.zlt-field {
+  min-height: 72px;
+  padding-block: var(--space-2);
+  resize: vertical;
+}
+
+.zlt-field::placeholder {
+  color: var(--fg-placeholder);
+}
+
+.zlt-field:hover {
+  border-color: var(--border-strong);
+}
+
+.zlt-field:focus,
+.zlt-field:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+.zlt-field:disabled {
+  color: var(--fg-4);
+  background: var(--bg-disabled);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+
+.zlt-table-wrap {
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-none);
+}
+
+.zlt-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  color: var(--fg-1);
+  background: var(--bg-surface-0);
+  font-size: var(--fs-sm);
+}
+
+.zlt-table th,
+.zlt-table td {
+  height: var(--row-h-table);
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.zlt-table th {
+  color: var(--fg-2);
+  background: var(--bg-surface-1);
+  font-weight: var(--fw-medium);
+}
+
+.zlt-table tbody tr:hover {
+  background: var(--bg-row-hover);
+}
+
+.zlt-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.zlt-table .zlt-num,
+.zlt-table .zlt-numeric {
+  text-align: right;
+}
+
+.zlt-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 var(--space-2);
+  color: var(--fg-2);
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.zlt-badge--info {
+  color: var(--info-text);
+  background: var(--info-bg);
+  border-color: var(--info-border);
+}
+
+.zlt-badge--success {
+  color: var(--success-text);
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.zlt-badge--warning {
+  color: var(--warning-text);
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+}
+
+.zlt-badge--danger {
+  color: var(--danger-text);
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+
+@media (max-width: 700px) { /* --bp-sm */
+  .zlt-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

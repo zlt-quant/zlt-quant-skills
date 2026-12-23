@@ -1,0 +1,1414 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>定时交易 · 策略设置</title>
+<style>
+
+/* ZLT UI 公共样式，生成文件，请勿手工编辑。
+   权威源：colors_and_type.css + styles/zlt-common.css */
+
+/* ============================================================
+   智量通 ZLT — Colors & Type tokens
+   Use these CSS vars across all surfaces. Light theme is default;
+   .dark on <html> or any ancestor switches to dark.
+   ============================================================ */
+
+/* ---------- Web fonts ----------
+   Canonical stack:
+     CN + Latin: HarmonyOS Sans SC  (Huawei, free for commercial use)
+     Numerals/code: JetBrains Mono  (SIL OFL 1.1)
+   Both are self-hosted — Google Fonts is intermittently blocked in mainland
+   China.
+
+   Default deployment is OS fonts. The HarmonyOS @font-face rules below each
+   check local() first, so an OS-installed copy resolves without a network
+   hop, and the fallback chain (PingFang SC / Microsoft YaHei / Hiragino
+   Sans GB) covers users who don't have HarmonyOS installed — which is most
+   of them. This is what every major CN trading platform (Tongdaxin, Wind,
+   Choice) does.
+
+   For surfaces needing pixel-consistency (marketing slides, brand-critical
+   exports, kiosk), pick a path documented in fonts/README.md:
+     - Tight custom subset (~2 MB total, 4 weights) via pyftsubset
+     - Full splitted bundle (~30 MB total, ~574 chunks) via cn-font-split
+   Drop the resulting woff2 files in fonts/ and they resolve via these
+   @font-face rules.
+
+   JetBrains Mono is Latin-only (~50 KB/weight × 4 = ~200 KB total) and
+   should be bundled by every consumer regardless of strategy — the 700
+   weight matters because synthetic bold on dense numeric tables is ugly. */
+
+
+
+
+
+
+/* JetBrains Mono — self-hosted, four weights including 700 so --fw-bold
+   never falls back to synthetic bold. */
+
+
+
+
+
+:root, [data-theme='light'] {
+  /* ============= Brand =============
+     Pulled directly from the logo mark.
+     Brand red is the primary identity color; brand blue is the secondary
+     and the de-facto "interactive" / link / focus color. */
+  /* Authoritative source: uploads/logos.svg paths.
+     Red  rgb(214,44,38) = #D62C26
+     Blue rgb(27,70,154) = #1B469A
+     Ink  #231916 (mono-dark lockup) */
+  --brand-red-50:  #FDF2F2;
+  --brand-red-100: #F9E1E1;
+  --brand-red-200: #F1B7B5;
+  --brand-red-300: #E78581;
+  --brand-red-400: #DE5651;
+  --brand-red-500: #D62C26;  /* primary brand red — matches logo */
+  --brand-red-600: #B62520;
+  --brand-red-700: #921E1A;
+  --brand-red-800: #6B1613;
+  --brand-red-900: #440E0C;
+
+  --brand-blue-50:  #F0F5F9;
+  --brand-blue-100: #DBE8F5;
+  --brand-blue-200: #B5D2EE;
+  --brand-blue-300: #85B7E5;
+  --brand-blue-400: #2593F4;  /* interactive hover */
+  --brand-blue-500: #1683E8;  /* primary brand blue — interactive / link / focus.
+     NOTE: since 2026-07 the token blue (#1683E8) is brighter than the logo blue
+     (#1B469A, uploads/logos.svg). Logo assets are unchanged and stay #1B469A. */
+  --brand-blue-600: #246DB2;  /* light-theme link text — 5.38:1 on white (AA body) */
+  --brand-blue-700: #1E568A;
+  --brand-blue-800: #183E62;
+  --brand-blue-900: #12273A;
+  --brand-blue-950: #0B151E;  /* near-black navy — deep brand backgrounds; caps the blue ramp */
+
+  --brand-ink:     #231916;  /* mono-dark logo ink */
+
+  /* ============= Neutrals =============
+     True-neutral ramp with a whisper of cool (Apple systemGray / Futu neutral
+     dark) — deliberately de-blued from the old slate ramp so dark surfaces
+     read as institutional near-black, not navy. Luminance matches the old
+     ramp step-for-step, so existing AA pairs hold. */
+  --neutral-0:   #FFFFFF;
+  --neutral-50:  #F7F8FA;
+  --neutral-100: #F0F2F5;
+  --neutral-200: #E3E6EA;
+  --neutral-300: #CDD2D9;
+  --neutral-400: #9BA1AB;
+  --neutral-500: #6C737D;
+  --neutral-600: #4B515A;
+  --neutral-700: #383D45;
+  --neutral-800: #24272D;
+  --neutral-900: #16181D;
+  --neutral-1000:#0C0D10;
+
+  /* ============= Market semantic =============
+     CN convention: red = up/profit, green = down/loss.
+     These map to global semantic vars below. */
+  --market-up-50:  #FDF2F2;
+  --market-up-500: #D62C26;   /* same as brand-red-500 */
+  --market-up-600: #B62520;
+
+  --market-down-50:  #ECFDF5;
+  --market-down-200: #A7F3D0; /* light emerald tint — down-badge borders, so
+                                 they don't borrow a --heat-dn ramp token */
+  --market-down-500: #059669; /* cool emerald, distinct from brand */
+  --market-down-600: #047857;
+
+  --market-flat-500: var(--neutral-500); /* neutral grey */
+  --market-up-bg:     var(--market-up-50);
+  --market-up-border: var(--brand-red-200);
+  --market-down-bg:     var(--market-down-50);
+  --market-down-border: var(--market-down-200);
+
+  /* ============= Heatmap ramps (light) =============
+     Used in correlation matrices, factor exposure, sector heatmaps.
+     Step-1 = near-zero, step-6 = extreme. Each step ≥ 1.3:1 vs neighbour.
+     Up ramp tints from brand-red-50 → brand-red-500.
+     Down ramp tints from market-down-50 → market-down-500.
+     For dark theme overrides see the .dark block — those values are
+     darker bases that step UP toward the saturated brand color. */
+  --heat-up-1: #FDF2F2;
+  --heat-up-2: #F9E1E1;
+  --heat-up-3: #F1B7B5;
+  --heat-up-4: #E78581;
+  --heat-up-5: #DE5651;
+  --heat-up-6: #D62C26;
+
+  --heat-dn-1: #ECFDF5;
+  --heat-dn-2: #D1FAE5;
+  --heat-dn-3: #A7F3D0;
+  --heat-dn-4: #6EE7B7;
+  --heat-dn-5: #34D399;
+  --heat-dn-6: #059669;
+
+  /* ============= Color-blind safety =============
+     ~5% of male traders are red/green color-blind (deutan/protan).
+     Color alone is NEVER sufficient for direction. Every market-direction
+     surface MUST carry a SECOND non-color cue:
+       1) Sign prefix:  +3.42% / -1.87% / 0.00%   (always present)
+       2) Glyph:        ▲ up · ▼ down · — flat    (Unicode, no font load)
+       3) Position:     gains stack above losses in 5档/depth boards
+       4) Pattern:      candle bodies — up = hollow ring,
+                                       down = solid fill
+                        (CN convention: 实心红 / 空心绿 — invertable
+                         per user pref but always differentiated by fill)
+     Glyph tokens below are referenced by .zlt-up-glyph / .zlt-down-glyph
+     and the helper classes further down. */
+  --glyph-up:   "\25B2";   /* ▲ BLACK UP-POINTING TRIANGLE */
+  --glyph-down: "\25BC";   /* ▼ BLACK DOWN-POINTING TRIANGLE */
+  --glyph-flat: "\2014";   /* — EM DASH */
+
+  /* ============= Functional semantic =============
+     `--info-500` and `--success-500` carry contrast caveats that bite on dark
+     surfaces — use the *-text aliases below for any text/icon use case. The
+     dark-theme block re-points the *-text aliases to AA-compliant shades. */
+  --info-500:    var(--brand-blue-500);
+  --success-500: #2E7D5B;     /* darker than --market-down-500 (#059669) so
+                                 non-market success UI never reads as 跌/loss */
+  --success-50:  #EDF7F2;
+  --success-200: #A8D5C1;
+  --warning-500: #D97706;
+  --warning-50:  #FEF3C7;  /* amber tint — warning-badge background */
+  --warning-200: #FCD34D;  /* amber border — warning-badge outline */
+  --danger-500:  #DC2626;
+  --danger-50:   #FEF2F2;
+  --danger-200:  #FECACA;
+
+  /* Text/icon aliases — use these instead of the raw -500 tokens whenever
+     the color sits on text or a stroke icon. The .dark block lifts each one
+     to an AA-compliant shade for dark surfaces. */
+  --info-text:    var(--brand-blue-600);  /* blue-500 #1683E8 is 3.51:1 on info-bg, below AA body 4.5 */
+  --success-text: var(--success-500);
+  --warning-text: #92400E;
+  --danger-text:  var(--brand-red-600);
+
+  /* ============= Surfaces (light) =============
+     Product pages use a pure-white application canvas; recessed regions and
+     table headers continue to use the neutral surface steps. */
+  --bg-app:        #FFFFFF;   /* default background for .zlt-app and .zlt-page */
+  --bg-surface-0: var(--neutral-0);     /* cards, panels */
+  --bg-surface-1: var(--neutral-100);   /* recessed / table headers */
+  --bg-surface-2: var(--neutral-200);   /* deeper recessed */
+  --bg-overlay:   rgba(12, 13, 16, 0.45);
+  --bg-hover:     var(--neutral-100);
+  --bg-active:    var(--neutral-200);
+  --bg-selected:  var(--brand-blue-50);
+  --bg-row-hover: var(--neutral-100);  /* selectable table rows — subtle gray (Apple/VSCode list hover) */
+  --bg-disabled:  var(--neutral-100);
+
+  /* ============= Foreground ============= */
+  --fg-1: var(--neutral-900); /* primary text */
+  --fg-2: var(--neutral-700); /* secondary text */
+  --fg-3: var(--neutral-500); /* tertiary / hint */
+  --fg-4: var(--neutral-400); /* disabled */
+  --fg-on-brand: var(--neutral-0);
+  --fg-link: var(--brand-blue-600);  /* blue-500 #1683E8 is only 3.86:1 on white, below AA body 4.5 */
+  --fg-link-hover: var(--brand-blue-400);
+  --fg-placeholder: var(--neutral-400);
+
+  /* ============= Borders ============= */
+  --border-subtle:  var(--neutral-100);
+  --border-default: var(--neutral-200);
+  --border-strong:  var(--neutral-300);
+  --border-focus:   var(--brand-blue-500);
+  --border-selected: var(--brand-blue-300);
+
+  /* ============= Status surfaces (light) ============= */
+  --info-bg:        var(--brand-blue-50);
+  --info-border:    var(--brand-blue-200);
+  --success-bg:     var(--success-50);
+  --success-border: var(--success-200);
+  --warning-bg:     var(--warning-50);
+  --warning-border: var(--warning-200);
+  --danger-bg:      var(--danger-50);
+  --danger-border:  var(--danger-200);
+
+  /* ============= Radii =============
+     Apple/Futu continuous-corner scale, tuned to stay terminal-crisp:
+     controls keep a tight 4px, cards & modals soften to 8px, and 12px is
+     reserved for marketing / hero sheets. Density comes from spacing,
+     not from square corners. */
+  --radius-none: 0;
+  --radius-xs:   4px;   /* inputs, buttons, default cards, inline code */
+  --radius-sm:   8px;   /* modals, large panels, popovers */
+  --radius-lg:   12px;  /* avoid in product UI — marketing / hero sheets only */
+  --radius-pill: 999px; /* chips, pills, status dots */
+
+  /* ============= Shadows =============
+     Apple-soft, layered: a tight contact shadow plus a diffuse ambient.
+     Still minimal — three tiers, no glow, no colored shadows. */
+  --shadow-none: none;
+  --shadow-sm:   0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03);
+  --shadow-md:   0 2px 6px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-lg:   0 4px 12px rgba(0, 0, 0, 0.07), 0 16px 48px rgba(0, 0, 0, 0.10);
+  /* Box-shadow focus ring — for elements where an outline would be clipped
+     (overflow:hidden containers, radius-following rings). The DEFAULT keyboard
+     ring is the outline in :focus-visible (see Accessibility), driven by the
+     --ring-focus-* tokens. */
+  --shadow-focus: 0 0 0 2px rgba(27, 70, 154, 0.4);
+
+  /* ============= Z-index scale =============
+     Use these — never invent ad-hoc z-index values. */
+  --z-base:     0;
+  --z-sticky:   100;   /* sticky table headers, status bar */
+  --z-dropdown: 1000;  /* select menus, autocomplete */
+  --z-overlay:  1100;  /* full-page scrims */
+  --z-modal:    1200;  /* dialogs */
+  --z-popover:  1300;  /* popovers anchored to triggers */
+  --z-toast:    1400;  /* notifications */
+  --z-tooltip:  1500;  /* always on top */
+
+  /* ============= Flash-on-change (price/PnL ticks) =============
+     Apply as background; fade to transparent over 200ms.
+     Used in tickers, depth boards, PnL cells. */
+  --flash-up:   rgba(214, 44, 38, 0.22);
+  --flash-down: rgba( 5,150,105, 0.22);
+  --flash-dur:  200ms;
+
+  /* ============= Chart palette =============
+     Categorical 8-color set for multi-line charts, factor exposures,
+     strategy comparisons, etc. Avoid using brand red/blue here —
+     they're reserved for market direction & nav respectively. */
+  --chart-1: var(--brand-blue-500);  /* brand blue — only when single-series & not a price */
+  --chart-2: #0EA5A4;  /* teal */
+  --chart-3: #D97706;  /* amber */
+  --chart-4: #7C3AED;  /* violet */
+  --chart-5: #DB2777;  /* magenta */
+  --chart-6: #65A30D;  /* lime */
+  --chart-7: var(--neutral-600);  /* neutral gray */
+  --chart-8: #B45309;  /* bronze */
+
+  /* Chart structural tokens */
+  --chart-grid:    var(--neutral-200);
+  --chart-axis:    var(--neutral-400);
+  --chart-axis-fg: var(--neutral-500);
+  --chart-crosshair: var(--neutral-500);
+  --chart-area-up:   rgba(214, 44, 38, 0.12);
+  --chart-area-down: rgba( 5,150,105, 0.12);
+  --chart-volume-up:   rgba(214, 44, 38, 0.55);
+  --chart-volume-down: rgba( 5,150,105, 0.55);
+  --chart-drawdown:    rgba(214, 44, 38, 0.10);
+  --chart-tooltip-bg:     var(--neutral-900);
+  --chart-tooltip-fg:     var(--neutral-50);
+  --chart-tooltip-border: var(--neutral-700);
+
+  /* ============= Code & diff =============
+     For code blocks, syntax highlighting, and diff views. */
+  --code-bg:      var(--neutral-900);
+  --code-fg:      var(--neutral-100);
+  --code-comment: var(--neutral-400);
+  --code-keyword: #C586C0;
+  --code-string:  #CE9178;
+  --code-number:  #B5CEA8;
+  --code-fn:      #DCDCAA;
+  --code-type:    #4EC9B0;
+
+  --diff-add-bg:    rgba( 5,150,105, 0.18);
+  --diff-add-fg:    #6EE7B7;
+  --diff-add-gutter:rgba( 5,150,105, 0.45);
+  --diff-del-bg:    rgba(214, 44, 38, 0.18);
+  --diff-del-fg:    #FCA5A5;
+  --diff-del-gutter:rgba(214, 44, 38, 0.45);
+
+  /* ============= Spacing (4px grid) ============= */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ============= Breakpoints =============
+     Sanctioned responsive tiers. NOTE: CSS custom properties CANNOT be used
+     inside @media conditions (`@media (max-width: var(--bp-md))` is invalid) and
+     this system has no build step, so @media queries MUST use the literal px
+     below, annotated with the token name (for example: max-width 900px uses --bp-md).
+     These vars are the canonical source (for JS / container queries / reference)
+     and `check-tokens.sh` check #5 flags any @media width not in this set. */
+  --bp-sm:  700px;   /* single-column content: router, type specimen, grids → 1 col */
+  --bp-md:  900px;   /* layout reflow: rail + top-nav hide; kit / spec / rules grids → 1 col */
+  --bp-lg: 1100px;   /* wide-content: multi-column grids (grid-3 / grid-4) → 2 col */
+
+  /* ============= Layout ============= */
+  --topbar-h: 56px;
+  --leftrail-w: 224px;
+  --leftrail-w-collapsed: 56px;
+  --rightrail-w: 320px;
+  --statusbar-h: 24px;
+  --row-h: 28px;
+  --row-h-table: 32px;
+
+  /* ============= Table cell padding =============
+     Eyeballed across components into 8/12 and 6/12; canonicalized here.
+     Pair each --cell-pad-y with the row height noted in its comment. */
+  --cell-pad-x:        12px;
+  --cell-pad-y:         8px;   /* card rows / non-tabular content */
+  --cell-pad-y-dense:   6px;   /* table rows — pairs with --row-h-table (32px) */
+  --cell-pad-y-compact: 4px;   /* depth board / ticker — pairs with --row-h (28px) */
+
+  /* ============= Focus ring =============
+     Centralized so a future a11y bump can change all rings at once. */
+  --ring-focus-width:  2px;
+  --ring-focus-offset: 2px;
+  --ring-focus-color:  var(--border-focus);
+
+  /* ============= Disabled & opacity ============= */
+  --opacity-disabled: 0.4;   /* buttons, inputs, icons in disabled state */
+  --opacity-muted:    0.6;   /* secondary glyphs (e.g. flat dash) */
+  --opacity-overlay-veil: 0.04;  /* heatmap chart-area tints, hover veils */
+
+  /* ============= Blur =============
+     Encoded as 0 on purpose — institutional finance UIs avoid backdrop-filter
+     to keep tables crisp and remain GPU-light on multi-monitor desks.
+     If a one-off needs blur, override locally; do NOT change the token. */
+  --blur-scrim:   0;
+  --blur-popover: 0;
+  --blur-tooltip: 0;
+
+  /* ============= Scrollbars =============
+     Dense tables show scrollbars constantly — designed, not browser-default.
+     Width tuned to avoid eating column space. WebKit + Firefox both honored. */
+  --scrollbar-w:        10px;
+  --scrollbar-track:    transparent;
+  --scrollbar-thumb:    var(--neutral-300);
+  --scrollbar-thumb-hover: var(--neutral-400);
+  --scrollbar-radius:   var(--radius-pill);
+
+  /* ============= Text selection ============= */
+  --selection-bg: rgba(27, 70, 154, 0.22);
+  --selection-fg: var(--fg-1);
+
+  /* ============= Motion =============
+     Finance UIs are read by professionals at high info density. Motion's
+     job is to disambiguate state changes — never to decorate. Every value
+     ≤ 320ms; nothing should feel "animated", everything should feel "fast".
+     Always pair with `prefers-reduced-motion` (handled globally above). */
+
+  /* Easing — three curves cover all needs */
+  --ease-out:    cubic-bezier(0.2, 0, 0, 1);     /* default — entries, expansions */
+  --ease-in:     cubic-bezier(0.4, 0, 1, 1);     /* exits — dismiss, collapse */
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);   /* sustained — slides, drawers */
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1); /* used SPARINGLY — toasts only */
+
+  /* Durations — six steps, named by intent not by length */
+  --dur-instant: 80ms;   /* hover/active state, tooltip show, color flash */
+  --dur-micro:   120ms;  /* button press, checkbox tick, chip toggle */
+  --dur-base:    200ms;  /* default — most enter/exit */
+  --dur-panel:   240ms;  /* drawer, popover, dropdown */
+  --dur-slow:    320ms;  /* full-page transitions, modal */
+  --dur-flash:   200ms;  /* price flash-on-change (matches --flash-dur) */
+
+  /* Motion tokens by use case — components reference these, not raw vars */
+  --motion-hover:    var(--dur-instant) var(--ease-out);
+  --motion-press:    var(--dur-micro) var(--ease-out);
+  --motion-fade:     var(--dur-base) var(--ease-out);
+  --motion-slide:    var(--dur-panel) var(--ease-out);
+  --motion-modal:    var(--dur-slow) var(--ease-out);
+  --motion-collapse: var(--dur-panel) var(--ease-in);
+  --motion-tick:     var(--dur-flash) linear; /* price/number changes — linear avoids "bounce" */
+
+  /* Distance — keep transforms tight; over-travel feels sluggish in dense UIs */
+  --motion-dist-sm: 4px;   /* hover lifts, button press */
+  --motion-dist-md: 8px;   /* dropdown, tooltip */
+  --motion-dist-lg: 16px;  /* drawer slide-in distance for fade-up */
+
+  /* ============= Type families ============= */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+               Cantarell, Ubuntu, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+               'DejaVu Sans', sans-serif;
+  --font-display: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+                  Cantarell, Ubuntu, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+                  'DejaVu Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+
+  /* ============= Type sizes (rem-friendly px) ============= */
+  --fs-xs:   11px;  /* status bar, captions */
+  --fs-sm:   12px;  /* table rows, dense data */
+  --fs-base: 13px;  /* default body in product */
+  --fs-md:   14px;  /* emphasized body / labels */
+  --fs-lg:   16px;  /* section titles */
+  --fs-xl:   20px;  /* page titles */
+  --fs-2xl:  24px;  /* H2 */
+  --fs-3xl:  32px;  /* H1 (marketing-ish) */
+  --fs-4xl:  44px;  /* hero only */
+
+  /* Role-based aliases — point components at these so we can re-tune
+     globally without grep-replacing every fs-sm reference. */
+  --fs-data:    var(--fs-sm);   /* tabular-num data in tables / depth boards */
+  --fs-caption: var(--fs-xs);   /* timestamps, hints, status bar */
+  --fs-ui:      var(--fs-base); /* default UI body */
+  --fs-label:   var(--fs-md);   /* form labels, KPI labels */
+
+  /* ============= Type weights ============= */
+  --fw-light:   300;
+  --fw-regular: 400;
+  --fw-medium:  500;
+  --fw-semibold:600;
+  --fw-bold:    700;
+
+  /* ============= Line heights ============= */
+  --lh-tight: 1.2;
+  --lh-base:  1.5;
+  --lh-loose: 1.7;
+}
+
+/* ============= Dark theme =============
+   Futu-style institutional dark: neutral near-black canvas (#0C0D10) with
+   luminance-stepped gray surfaces — no navy cast. Brand & market overrides:
+   - brand-red-500 #D62C26 fails AA on dark surfaces (~3.5:1 on bg-app).
+     Shift to red-400 #DE5651 for body text and chips.
+     Keep #D62C26 for filled buttons/candles where the bg is the brand red itself.
+   - brand-blue-500 #1683E8 is reserved for interactive fills. Use
+     blue-300 #85B7E5 for links/nav text on dark; keep blue-500 only as
+     fill background.
+   - market-down text/fill lift to emerald #10B981; raw #059669 stays only
+     for chart-area / volume / diff fills that aren't text.
+   - Border default lifts one step so hairlines stay visible. */
+.dark:not([data-theme='light']), [data-theme='dark'] {
+  --bg-app:        var(--neutral-1000);
+  --bg-surface-0: var(--neutral-900);
+  --bg-surface-1: var(--neutral-800);
+  --bg-surface-2: var(--neutral-700);
+  --bg-overlay:   rgba(0, 0, 0, 0.6);
+  --bg-hover:     var(--neutral-800);
+  --bg-active:    var(--neutral-700);
+  --bg-selected:  var(--neutral-800);
+  /* Row hover sits between surface-0 and the locked selected shade — without
+     this mid step, dark hover and selection render as the identical gray. */
+  --bg-row-hover: #1D2026;
+  --bg-disabled:  var(--neutral-800);
+
+  --fg-1: var(--neutral-50);
+  --fg-2: var(--neutral-300);
+  --fg-3: var(--neutral-400);
+  --fg-4: var(--neutral-600);
+  --fg-link: var(--brand-blue-300);
+  --fg-link-hover: var(--brand-blue-200);
+  --fg-placeholder: var(--neutral-500);
+
+  --border-subtle:  var(--neutral-800);
+  --border-default: var(--neutral-700);
+  --border-strong:  var(--neutral-600);
+  --border-focus:   var(--brand-blue-300);
+  --border-selected: var(--brand-blue-400);
+
+  --shadow-sm:   0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md:   0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg:   0 12px 32px rgba(0, 0, 0, 0.6);
+
+  /* Dark-mode market & brand text colors (use these for text/icons,
+     NOT for backgrounds). Backgrounds keep the original brand inks. */
+  --market-up-text:   #DE5651;  /* red-400  — 5.14:1 on bg-app (check-contrast.sh) */
+  --market-down-text: #10B981;  /* emerald  — 7.66:1 on bg-app (check-contrast.sh) */
+  --brand-blue-text:  #85B7E5;  /* blue-300 — 9.16:1 on bg-app (check-contrast.sh) */
+
+  /* Functional semantic text on dark — same role as the *-text market tokens.
+     --info-500 (#1683E8) is less legible than blue-300 in dense text hierarchy;
+     --success-500 (#2E7D5B) hits ~3.0:1 and also needs lifting for text use. */
+  --info-text:    var(--brand-blue-text); /* #85B7E5 — 9.16:1 on bg-app */
+  --success-text: #4ADE80;                /* lifted green — 9.2:1 on bg-app */
+  --warning-text: #FBBF24;                /* lifted amber — 9.8:1 on bg-app */
+  --danger-text:  #F87171;                /* lifted red   — 5.6:1 on bg-app */
+
+  --info-bg:        var(--brand-blue-900);
+  --info-border:    var(--brand-blue-700);
+  --success-bg:     #123528;
+  --success-border: var(--success-500);
+  --warning-bg:     #3B2505;
+  --warning-border: #92400E;
+  --danger-bg:      #3B1212;
+  --danger-border:  #991B1B;
+
+  /* Candle / fill inks — graphical elements need ≥3:1 against chart bg.
+     Lifted vs light theme so red body remains readable on #0C0D10. */
+  --market-up-fill:   #D8413C;  /* candle body up,   4.6:1 on bg */
+  --market-down-fill: #10B981;  /* candle body down, 8.0:1 on bg */
+  --market-up-bg:     var(--heat-up-1);
+  --market-up-border: var(--heat-up-3);
+  --market-down-bg:     var(--heat-dn-1);
+  --market-down-border: var(--heat-dn-3);
+
+  /* Heatmap ramps (dark) — each step ≥1.3:1 vs neighbor.
+     Step-0 reads as "near-zero", step-5 as "extreme". */
+  --heat-up-1:  #3A1714;
+  --heat-up-2:  #5B1F1B;
+  --heat-up-3:  #7E2722;
+  --heat-up-4:  #A22D27;
+  --heat-up-5:  #C8332C;
+  --heat-up-6:  #DE5651;
+
+  --heat-dn-1:  #0E2A1F;
+  --heat-dn-2:  #114030;
+  --heat-dn-3:  #13573F;
+  --heat-dn-4:  #147150;
+  --heat-dn-5:  #0E9669;
+  --heat-dn-6:  #10B981;
+
+  --flash-up:   rgba(222, 86, 81, 0.28);
+  --flash-down: rgba( 16,185,129, 0.28);
+
+  --chart-grid:    var(--neutral-800);
+  --chart-axis:    var(--neutral-700);
+  --chart-axis-fg: var(--neutral-400);
+  --chart-crosshair: var(--neutral-400);
+  --chart-area-up:   rgba(222, 86, 81, 0.16);
+  --chart-area-down: rgba(16, 185, 129, 0.16);
+  --chart-volume-up:   rgba(222, 86, 81, 0.58);
+  --chart-volume-down: rgba(16, 185, 129, 0.58);
+  --chart-drawdown:    rgba(222, 86, 81, 0.14);
+  --chart-tooltip-bg:     var(--neutral-800);
+  --chart-tooltip-fg:     var(--neutral-50);
+  --chart-tooltip-border: var(--neutral-600);
+
+  --code-bg: var(--neutral-1000);
+  --code-fg: var(--neutral-100);
+  --scrollbar-thumb: var(--neutral-700);
+  --scrollbar-thumb-hover: var(--neutral-600);
+  --selection-bg: rgba(123, 148, 196, 0.30);
+  --selection-fg: var(--neutral-0);
+}
+
+/* ============= VSCode-dark variant =============
+   Apply IN ADDITION to .dark, i.e.  <html class="dark theme-vscode-dark">.
+   The .dark block above provides the AA-lifted text / market / heatmap
+   colors (red-400 up-text, blue-300 links, emerald down). This block
+   re-skins surfaces + borders + fg to match VSCode editor chrome
+   (#1E1E1E / #252526 / #2D2D30) so panels embedded inside the VSCode
+   shell blend with host chrome — without this overlay the dark neutral
+   surfaces from .dark create a visible seam at the webview boundary
+   and inflate every nested surface into a "dashboard card".
+
+   Use for: any webview / panel rendered inside the VSCode (or Cursor,
+   VSCodium, etc.) shell. Do NOT use for standalone product dashboards
+   — those keep the neutral ramp from .dark above. */
+.theme-vscode-dark, [data-theme='vscode-dark'] {
+  --bg-app:       #1E1E1E;  /* editor pane / webview body */
+  --bg-surface-0: #252526;  /* sidebar / activity bar / cards */
+  --bg-surface-1: #2D2D30;  /* recessed / table headers */
+  --bg-surface-2: #37373D;  /* deeper recessed / list-item active */
+
+  --border-subtle:  #2D2D30;
+  --border-default: #3C3C3C;
+  --border-strong:  #5A5A5A;
+
+  --fg-1: #CCCCCC;  /* VSCode default editor fg */
+  --fg-2: #9D9D9D;
+  --fg-3: #6E6E6E;
+  --fg-4: #4D4D4D;
+
+  /* Code blocks sit flush with the editor pane (not on surface-0) so
+     inline code reads as "inside the editor", not "in a card". This
+     also fixes the .dark-only bug where --code-bg and --bg-surface-0
+     both resolved to --neutral-900 → code blocks were indistinguishable
+     from their host card except via border. */
+  --code-bg: #1E1E1E;
+  --code-fg: #CCCCCC;
+}
+
+/* ============= VSCode-light variant =============
+   Symmetric with theme-vscode-dark. Apply via <html class="theme-vscode-light">
+   on the :root light defaults (no .light parent class — light IS the default).
+   Re-skins surfaces + borders + fg to match VSCode's light editor chrome
+   (#FFFFFF / #F3F3F3 / #ECECEC / #E5E5E5) so a webview embedded in a light
+   VSCode shell blends with host chrome instead of creating a seam at
+   the webview boundary.
+
+   Use for: any webview / panel rendered inside a light-theme VSCode (or
+   Cursor, VSCodium, etc.) shell. Do NOT use for standalone product
+   dashboards — those keep the neutral ramp from :root above. */
+.theme-vscode-light, [data-theme='vscode-light'] {
+  --bg-app:       #FFFFFF;   /* editor.background */
+  --bg-surface-0: #F3F3F3;   /* sideBar.background */
+  --bg-surface-1: #ECECEC;   /* activityBar.background */
+  --bg-surface-2: #E5E5E5;   /* tab inactive / recessed */
+
+  --border-subtle:  #E5E5E5;
+  --border-default: #D4D4D4;  /* editorWidget.border */
+  --border-strong:  #BBBBBB;
+
+  --fg-1: #1F1F1F;  /* editor.foreground */
+  --fg-2: #424242;  /* descriptionForeground */
+  --fg-3: #6E6E6E;
+  --fg-4: #8E8E8E;
+
+  /* Code blocks sit flush with the editor pane (mirrors theme-vscode-dark
+     behavior — inline code reads as "inside the editor", not "in a card"). */
+  --code-bg: #F3F3F3;
+  --code-fg: #1F1F1F;
+}
+
+/* Light-theme defaults for direction-specific text and fills. Explicit
+   data-theme wins when legacy .dark and a modern theme attribute coexist. */
+:root:not(.dark):not([data-theme='dark']), [data-theme='light'] {
+  --market-up-text:   var(--market-up-500);
+  --market-down-text: var(--market-down-500);
+  --brand-blue-text:  var(--brand-blue-500);
+  --market-up-fill:   var(--market-up-500);
+  --market-down-fill: var(--market-down-500);
+}
+
+/* ============================================================
+   Accessibility
+   ============================================================ */
+
+/* Keyboard focus ring — only when focus came from keyboard, not click.
+   Always visible since this is a keyboard-heavy product. */
+:focus { outline: none; }
+:focus-visible {
+  outline: var(--ring-focus-width) solid var(--ring-focus-color);
+  outline-offset: var(--ring-focus-offset);
+  border-radius: var(--radius-xs);
+}
+/* Text-entry controls (input / textarea / select) do NOT draw the outer
+   ring: the --border-focus border shift is sufficient indication inside a
+   field, and rings around every input read as noise in dense forms.
+   Buttons, links, rows, switches keep the 2px ring. */
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+/* Reduced motion — respect user OS preference.
+   Kills flash-on-change tints, skeleton shimmer, and most transitions.
+   Tickers stay readable; only the animation is suppressed. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  :root {
+    --flash-up:   transparent;
+    --flash-down: transparent;
+    --flash-dur:  0ms;
+  }
+}
+
+/* ============================================================
+   Semantic element classes (use these in markup)
+   ============================================================ */
+
+.zlt-h1 {
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--fg-1);
+  letter-spacing: -0.01em;
+}
+.zlt-h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--fg-1);
+  letter-spacing: -0.005em;
+}
+.zlt-h3 {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--fg-1);
+}
+.zlt-h4 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-base);
+  color: var(--fg-1);
+}
+.zlt-page-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--fg-1);
+}
+.zlt-section-title {
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-base);
+  color: var(--fg-1);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.zlt-body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-base);
+  color: var(--fg-1);
+}
+.zlt-body-sm {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-base);
+  color: var(--fg-2);
+}
+.zlt-label {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-base);
+  color: var(--fg-2);
+}
+.zlt-caption {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-base);
+  color: var(--fg-3);
+}
+.zlt-mono, .zlt-numeric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  letter-spacing: 0;
+}
+.zlt-ticker {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+}
+.zlt-code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  background: var(--bg-surface-1);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  color: var(--fg-1);
+}
+
+/* Market direction helpers — use the *-text tokens so dark theme
+   automatically lifts to AA-compliant shades.
+   COLOR-BLIND SAFETY: bare color is never sufficient. Pair with a sign
+   prefix (+/-) on every value AND, when the value stands alone (KPI,
+   ticker, price tile, depth row), a glyph via .zlt-up-glyph /
+   .zlt-down-glyph or the .zlt-up--cue / .zlt-down--cue helpers. */
+.zlt-up    { color: var(--market-up-text);   }
+.zlt-down  { color: var(--market-down-text); }
+.zlt-flat  { color: var(--market-flat-500);  }
+
+/* ▲ ▼ — glyph helpers. Auto-prepend the directional triangle so a
+   color-blind reader can disambiguate at a glance. Use on standalone
+   values (price tiles, KPI cards, ticker rows). For dense table cells
+   prefer the sign prefix alone — glyphs in every cell add noise. */
+.zlt-up-glyph::before    { content: var(--glyph-up);   margin-right: 4px; font-size: 0.85em; }
+.zlt-down-glyph::before  { content: var(--glyph-down); margin-right: 4px; font-size: 0.85em; }
+.zlt-flat-glyph::before  { content: var(--glyph-flat); margin-right: 4px; font-size: 0.85em; opacity: var(--opacity-muted); }
+
+/* Combined: color + glyph in one class. */
+.zlt-up--cue   { color: var(--market-up-text);   }
+.zlt-up--cue::before   { content: var(--glyph-up);   margin-right: 4px; font-size: 0.85em; }
+.zlt-down--cue { color: var(--market-down-text); }
+.zlt-down--cue::before { content: var(--glyph-down); margin-right: 4px; font-size: 0.85em; }
+.zlt-flat--cue { color: var(--market-flat-500);  }
+.zlt-flat--cue::before { content: var(--glyph-flat); margin-right: 4px; font-size: 0.85em; opacity: var(--opacity-muted); }
+
+/* Visually hide content but keep it for screen readers. */
+.zlt-sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0);
+  white-space: nowrap; border: 0;
+}
+
+/* Disabled state — apply to ANY interactive element to dim it consistently. */
+.zlt-is-disabled,
+[disabled].zlt-disable,
+[aria-disabled="true"].zlt-disable {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 应用原生滚动条统一使用主题令牌，Monaco 保留编辑器自身滚动体系。 */
+:where(html, body, body :not(.monaco-editor, .monaco-editor *)) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+:where(html, body, body :not(.monaco-editor, .monaco-editor *))::-webkit-scrollbar {
+  width: var(--scrollbar-w);
+  height: var(--scrollbar-w);
+}
+
+:where(html, body, body :not(.monaco-editor, .monaco-editor *))::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+:where(html, body, body :not(.monaco-editor, .monaco-editor *))::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: var(--scrollbar-radius);
+}
+
+:where(html, body, body :not(.monaco-editor, .monaco-editor *))::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+:where(.monaco-editor, .monaco-editor *) {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+/* ============================================================
+   ZLT 框架无关公共组件
+   公共选择器统一使用 zlt- 前缀，并消费权威设计令牌。
+   ============================================================ */
+
+.zlt-app {
+  min-height: 100%;
+  background: var(--bg-app);
+  color: var(--fg-1);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+}
+
+.zlt-app,
+.zlt-app *,
+.zlt-app *::before,
+.zlt-app *::after {
+  box-sizing: border-box;
+}
+
+.zlt-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  letter-spacing: 0;
+}
+
+.zlt-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.zlt-cluster {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.zlt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-2);
+}
+
+.zlt-card {
+  min-width: 0;
+  padding: var(--space-2);
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+  box-shadow: none;
+}
+
+.zlt-button {
+  --zlt-button-bg: var(--bg-surface-0);
+  --zlt-button-border: var(--border-default);
+  --zlt-button-fg: var(--fg-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-md);
+  padding: 0 var(--space-3);
+  color: var(--zlt-button-fg);
+  background: var(--zlt-button-bg);
+  border: 1px solid var(--zlt-button-border);
+  border-radius: var(--radius-xs);
+  box-shadow: none;
+  font: inherit;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: filter var(--motion-fast) var(--ease-out);
+}
+
+.zlt-button--primary {
+  --zlt-button-bg: var(--brand-blue-500);
+  --zlt-button-border: var(--brand-blue-500);
+  --zlt-button-fg: var(--fg-on-brand);
+}
+
+.zlt-button--danger {
+  --zlt-button-bg: var(--brand-red-500);
+  --zlt-button-border: var(--brand-red-500);
+  --zlt-button-fg: var(--fg-on-brand);
+}
+
+.zlt-button:not(:disabled):not(.zlt-is-disabled):hover {
+  filter: brightness(1.08);
+}
+
+.zlt-button--primary:not(:disabled):not(.zlt-is-disabled):hover {
+  --zlt-button-bg: var(--brand-blue-400);
+  --zlt-button-border: var(--brand-blue-400);
+  filter: none;
+}
+
+.zlt-button--danger:not(:disabled):not(.zlt-is-disabled):hover {
+  --zlt-button-bg: var(--brand-red-400);
+  --zlt-button-border: var(--brand-red-400);
+  filter: none;
+}
+
+.zlt-button:not(:disabled):not(.zlt-is-disabled):active {
+  filter: brightness(0.96);
+}
+
+.zlt-button:focus-visible {
+  outline: var(--ring-focus-width) solid var(--ring-focus-color);
+  outline-offset: var(--ring-focus-offset);
+}
+
+.zlt-button:disabled,
+.zlt-button.zlt-is-disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.zlt-field {
+  width: 100%;
+  min-height: var(--control-h-md);
+  padding: 0 var(--space-2);
+  color: var(--fg-1);
+  background: var(--bg-surface-0);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+  box-shadow: none;
+  font: inherit;
+  letter-spacing: 0;
+}
+
+textarea.zlt-field {
+  min-height: 72px;
+  padding-block: var(--space-2);
+  resize: vertical;
+}
+
+.zlt-field::placeholder {
+  color: var(--fg-placeholder);
+}
+
+.zlt-field:hover {
+  border-color: var(--border-strong);
+}
+
+.zlt-field:focus,
+.zlt-field:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+.zlt-field:disabled {
+  color: var(--fg-4);
+  background: var(--bg-disabled);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+}
+
+.zlt-table-wrap {
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-none);
+}
+
+.zlt-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  color: var(--fg-1);
+  background: var(--bg-surface-0);
+  font-size: var(--fs-sm);
+}
+
+.zlt-table th,
+.zlt-table td {
+  height: var(--row-h-table);
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.zlt-table th {
+  color: var(--fg-2);
+  background: var(--bg-surface-1);
+  font-weight: var(--fw-medium);
+}
+
+.zlt-table tbody tr:hover {
+  background: var(--bg-row-hover);
+}
+
+.zlt-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.zlt-table .zlt-num,
+.zlt-table .zlt-numeric {
+  text-align: right;
+}
+
+.zlt-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 var(--space-2);
+  color: var(--fg-2);
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.zlt-badge--info {
+  color: var(--info-text);
+  background: var(--info-bg);
+  border-color: var(--info-border);
+}
+
+.zlt-badge--success {
+  color: var(--success-text);
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.zlt-badge--warning {
+  color: var(--warning-text);
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+}
+
+.zlt-badge--danger {
+  color: var(--danger-text);
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+
+@media (max-width: 700px) { /* --bp-sm */
+  .zlt-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+</style>
+<style>
+:root{--control-h-sm:28px;--control-h-md:36px;--motion-fast:var(--dur-micro,120ms);--ease-continuity:cubic-bezier(.32,.72,0,1);--ease-reorder:ease-in-out;--dur-panel-mobile:380ms;--dur-pill-mobile:420ms;--dur-panel-desktop:250ms;--dur-pill-desktop:280ms;--dur-key-trigger:180ms;--stagger-step:25ms;--dur-reduced-fade:150ms;color-scheme:light}
+[data-theme='dark']{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:var(--dur-reduced-fade)!important;transition-duration:var(--dur-reduced-fade)!important}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg-app);color:var(--fg-1);font:14px var(--font-sans);line-height:1.5}
+.page{max-width:800px;padding:40px 28px 32px;margin:auto}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:6px}h1{font-size:22px;line-height:32px;margin:0;font-weight:600;letter-spacing:.3px}.theme{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:0;border-radius:var(--radius-xs);background:transparent;color:var(--fg-3);cursor:pointer;flex:none;transition:color var(--motion-fast) ease,background var(--motion-fast) ease}.theme:hover{color:var(--fg-1);background:var(--bg-surface-1)}
+.intro{font-size:13px;color:var(--fg-3);margin:0 0 32px}.section{padding:0 0 28px}.label{display:block;font-weight:500;margin-bottom:12px;color:var(--fg-1)}
+.direction{display:flex;gap:10px}.direction button{min-width:124px;height:38px;border:1px solid var(--border-default);border-radius:4px;background:var(--bg-surface-0);color:var(--fg-2);font:14px var(--font-sans);cursor:pointer}.direction button[aria-pressed=true]{color:#fff;background:var(--brand-blue-500);border-color:var(--brand-blue-500)}.direction button:disabled{opacity:.45;cursor:not-allowed}.direction button:not([aria-pressed=true]):not(:disabled):hover{border-color:var(--brand-blue-500);color:var(--brand-blue-500)}
+.range{display:flex;align-items:center;gap:28px;min-height:32px}.range label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px}.range input{accent-color:var(--brand-blue-500);width:15px;height:15px;margin:0}
+.list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.list-title{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.list-title .label{margin:0}.count{font-size:12px;color:var(--fg-3);font-weight:400}.text-button{border:0;background:none;color:var(--brand-blue-500);padding:4px 0;font:13px var(--font-sans);cursor:pointer;white-space:nowrap}.text-button:hover{text-decoration:underline}
+.table-wrap{overflow:auto;border:1px solid var(--border-default);border-radius:4px}table{border-collapse:collapse;table-layout:fixed;width:100%;min-width:320px;font-size:13px}th{background:var(--bg-surface-1,var(--bg-surface-0));color:var(--fg-3);font-weight:400;text-align:left;height:36px;padding:0 14px;position:relative;border-right:1px solid var(--border-default);border-bottom:1px solid var(--border-default)}th:last-child{border-right:0}th:last-child .resize{right:0}.resize{position:absolute;right:-3px;top:0;height:100%;width:6px;cursor:col-resize;touch-action:none;z-index:1}
+td{padding:10px 14px;border-bottom:1px solid var(--border-default)}tr:last-child td{border-bottom:0}.field{height:36px;width:100%;min-width:0;border:1px solid var(--border-default);border-radius:4px;padding:0 10px;background:var(--bg-surface-0);color:var(--fg-1);font:13px var(--font-mono);font-variant-numeric:tabular-nums}.field::placeholder{color:var(--fg-4,var(--fg-3));font:12px var(--font-sans)}.field:focus{outline:0;border-color:var(--brand-blue-500)}.qty-wrap{display:flex;align-items:center;gap:8px}.qty-wrap .field{flex:1;width:0}.unit{font-size:12px;color:var(--fg-3)}.remove{color:var(--fg-3);background:none;border:0;font:13px var(--font-sans);cursor:pointer;padding:6px 0}.remove:hover{color:var(--danger-text)}.empty{color:var(--fg-3);text-align:center;padding:26px}
+.list-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px}.add{display:flex;align-items:center;gap:5px}.add span{font-size:18px;line-height:16px}.hint{font-size:12px;color:var(--fg-3);margin:12px 0 0;line-height:1.7}.list-bottom .hint{margin:0}
+.all-box{border:1px solid var(--border-default);border-radius:4px;padding:20px;background:var(--bg-surface-1,var(--bg-surface-0))}.all-box strong{display:block;font-size:14px;font-weight:500;margin-bottom:6px}.all-box p{margin:0;font-size:13px;color:var(--fg-3);line-height:1.8}
+.footer{border-top:1px solid var(--border-default);padding-top:22px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:6px}.footer p{font-size:12px;color:var(--fg-3);margin:0;line-height:1.7}.primary{height:36px;min-width:96px;padding:0 20px;border:1px solid var(--brand-blue-500);border-radius:4px;background:var(--brand-blue-500);color:#fff;font:14px var(--font-sans);cursor:pointer}.primary:hover{filter:brightness(1.06)}.secondary{height:34px;padding:0 16px;border:1px solid var(--border-default);border-radius:4px;background:var(--bg-surface-0);color:var(--fg-2);font:13px var(--font-sans);cursor:pointer}.primary:disabled{opacity:.45;cursor:default}.error{color:var(--danger-text);font-size:13px;margin:14px 0 0}.feedback{font-size:13px;color:var(--fg-2);margin:16px 0 0;padding:10px 12px;background:var(--bg-surface-1,var(--bg-surface-0));border:1px solid var(--border-default);border-radius:4px}
+dialog{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;padding:24px;border:1px solid var(--border-default);border-radius:8px;background:var(--bg-surface-0);color:var(--fg-1)}dialog::backdrop{background:var(--bg-overlay)}dialog h2{font-size:17px;font-weight:600;margin:0 0 8px}dialog .hint{margin-top:0}textarea.field{height:140px;resize:vertical;padding:10px;line-height:1.8;margin-top:14px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}.preview{font-size:12px;white-space:pre-wrap;max-height:160px;overflow:auto;color:var(--fg-2);padding:12px;background:var(--bg-surface-1,var(--bg-surface-0));border:1px solid var(--border-default);border-radius:4px;font-family:var(--font-mono)}
+.price-cell .qty-wrap{min-width:0}.summary{font-size:13px;color:var(--fg-2);margin:0 0 20px;line-height:1.8}.table-wrap.limit table{min-width:610px}.price-hint{min-height:22px}
+.list-heading{flex-wrap:wrap}.list-tools{display:flex;align-items:center;gap:16px;margin-left:auto}.order-types{display:flex;align-items:center;gap:16px}.order-types label{display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--fg-2);font-size:13px;cursor:pointer}.order-types input{width:14px;height:14px;margin:0;accent-color:var(--brand-blue-500)}.order-types label:has(input:checked){color:var(--brand-blue-text,var(--brand-blue-500))}.tool-divider{width:1px;height:14px;background:var(--border-default)}.list-bottom{margin-top:8px}#price-help{margin-top:8px}
+td{vertical-align:top}.field[aria-invalid=true]{border-color:var(--danger-text)}.field-error{color:var(--danger-text);font-size:12px;line-height:1.5;margin-top:5px;overflow-wrap:anywhere}#dirty{color:var(--warning-text,var(--fg-2))}.paste-context{font-size:13px;color:var(--fg-2);margin:12px 0}.qty-wrap select{flex:1.1}.qty-wrap select+.quantity{flex:1}
+.time-fields{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}.time-fields label{display:flex;flex-direction:column;gap:7px;min-width:0;width:155px}.time-fields #date-wrap{width:172px}.time-fields label>span{font-size:12px;color:var(--fg-3)}.time-fields input{font-family:var(--font-sans)}
+[hidden]{display:none!important}button:focus-visible{outline:2px solid var(--brand-blue-500);outline-offset:3px}
+@media(max-width:700px){.page{padding:24px 18px}.intro{margin-bottom:26px}.section{padding-bottom:24px}td,th{padding-left:10px;padding-right:10px}.footer{gap:12px}.footer p{max-width:210px}.list-bottom{align-items:flex-start}.list-bottom .hint{max-width:200px;text-align:right}h1{font-size:20px}}
+</style>
+</head>
+<body class="zlt-app">
+<main class="page">
+  <header><div class="heading"><h1>定时交易</h1><button class="theme" id="theme" type="button" aria-label="切换为深色模式" title="切换为深色模式"></button></div><p class="intro">设置执行计划和交易清单，在指定时间窗口提交委托。</p></header>
+  <form id="form" novalidate inert>
+    <section class="section"><span class="label" id="direction-label">交易方向</span><div class="direction" role="group" aria-labelledby="direction-label"><button type="button" id="buy" aria-pressed="true">买入</button><button type="button" id="sell" aria-pressed="false">卖出</button></div></section>
+    <section class="section" id="schedule-section">
+      <span class="label">执行计划</span>
+      <div class="range"><label><input type="radio" name="schedule-mode" value="daily" checked>每个交易日</label><label><input type="radio" name="schedule-mode" value="once">单次执行</label></div>
+      <div class="time-fields">
+        <label id="date-wrap" hidden><span>执行日期</span><input class="field" type="date" id="execute-date" aria-label="执行日期"></label>
+        <label><span>开始提交</span><input class="field" type="time" step="1" id="execute-time" aria-label="开始提交时间"></label>
+        <label><span>有效至</span><input class="field" type="time" step="1" id="execute-deadline" aria-label="提交截止时间"></label>
+      </div>
+      <p class="hint" id="schedule-help">每3秒检查，窗口内每只股票最多提交一次。可跨午休，仅在09:30–11:30、13:00–14:57提交；截止后不补发，也不自动撤单。</p>
+      <p class="error" id="schedule-error" role="alert" hidden></p>
+    </section>
+    <section class="section" id="range-section" hidden><span class="label">卖出范围</span><div class="range"><label><input type="radio" name="scope" value="specified" checked>指定股票</label><label><input type="radio" name="scope" value="all_positions">全部持仓</label></div></section>
+    <section class="section" id="list-section">
+      <div class="list-heading"><div class="list-title"><span class="label" id="list-title">买入清单</span><span class="count" id="count">共 2 项</span></div><div class="list-tools"><div class="order-types" role="radiogroup" aria-label="委托类型"><label><input type="radio" name="order-type" id="market" value="market" checked>市价单</label><label><input type="radio" name="order-type" id="limit" value="limit">限价单</label></div><span class="tool-divider" aria-hidden="true"></span><button type="button" class="text-button" id="paste-open">批量粘贴</button></div></div>
+      <div class="table-wrap"><table aria-label="股票交易清单"><colgroup><col style="width:38%"><col style="width:34%"><col id="price-col" style="width:22%" hidden><col style="width:12%"></colgroup><thead><tr><th>股票代码<span class="resize"></span></th><th id="quantity-heading">买入数量<span class="resize"></span></th><th id="price-heading" hidden><span id="price-title">买入限价（元）</span><span class="resize"></span></th><th>操作<span class="resize"></span></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="list-bottom"><button type="button" class="text-button add" id="add"><span aria-hidden="true">＋</span>添加股票</button><p class="hint" id="list-hint" hidden>每只股票按填写的股数买入。</p></div>
+      <p class="hint" id="price-help"></p>
+    </section>
+    <section class="section" id="all-section" hidden><div class="all-box"><strong>卖出全部持仓中的可卖股票</strong><p>策略运行时读取实际持仓，按每只股票的全部可卖数量卖出。<br>当日买入或其他不可卖部分不在本次卖出范围内。<br>全部持仓仅支持市价单；逐只设置限价请选择“指定股票”。<br>科创板市价单需要保护价，当前模板不自动提交此类委托。</p></div></section>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <footer class="footer"><p><span id="dirty" hidden>有未保存的修改<br></span>保存设置不会立即下单。</p><button type="button" class="primary" id="save" hidden disabled>保存设置</button></footer>
+    <p id="feedback" class="feedback" role="status" hidden></p>
+  </form>
+</main>
+<dialog id="paste-dialog" aria-labelledby="paste-title">
+  <h2 id="paste-title">批量粘贴股票</h2><p class="paste-context" id="paste-context"></p><p class="hint" id="paste-help">每行填写“股票代码、股数”，用逗号、空格或制表符分隔。</p>
+  <textarea class="field" id="paste-text" aria-label="股票清单文本" spellcheck="false" placeholder="000001.SZ, 1000&#10;600000.SH, 1000"></textarea>
+  <p class="hint">支持 000001.SZ、SZ000001 等代码格式；确认后替换当前方向的清单。</p>
+  <p id="paste-error" class="error" role="alert" hidden></p><pre id="paste-preview" class="preview" hidden></pre>
+  <div class="dialog-actions"><button type="button" class="secondary" id="paste-cancel">取消</button><button type="button" class="secondary" id="paste-check">检查清单</button><button type="button" class="primary" id="paste-confirm" disabled>确认替换</button></div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const baseSettings={"version": 2, "check_interval_seconds": 3, "schedule": {"mode": "daily", "time": "09:30:00", "deadline": "09:35:00"}, "scope": "all_positions", "orders": [], "simulation": {"initial_cash": 200000, "positions": [{"symbol": "sz000001", "quantity": 10000}]}, "direction": "sell", "order_type": "market"};
+let activeSettings = baseSettings;
+let direction=baseSettings.direction,scope=baseSettings.scope,
+ lists={buy:[{symbol:'',quantity:1000}],sell:[{symbol:'',quantity:0}]},
+ priceModes={buy:'market',sell:'market'},importDraft=null;
+const localDate=new Date(),today=[localDate.getFullYear(),String(localDate.getMonth()+1).padStart(2,'0'),String(localDate.getDate()).padStart(2,'0')].join('-');
+let scheduleDraft={...baseSettings.schedule,date:baseSettings.schedule.date||today};
+function normalize(raw){const s=raw.trim().toLowerCase();if(/^(sh|sz)\d{6}$/.test(s))return s;const m=s.match(/^(\d{6})\.(sh|sz)$/);if(m)return m[2]+m[1];throw Error('请填写有效股票代码，例如 000001.SZ。')}
+function display(s){return /^(sh|sz)\d{6}$/i.test(s)?s.slice(2)+'.'+s.slice(0,2).toUpperCase():s}
+function notify(id,message){$(id).textContent=message;$(id).hidden=false}
+function clearMessage(changed=true){$('schedule-error').hidden=true;$('error').hidden=true;$('feedback').hidden=true;if(changed)$('dirty').hidden=false}
+function issue(message,index,field){const e=Error('第'+(index+1)+'行：'+message);e.row=index;e.field=field;return e}
+function checkField(r,key,index,source){
+ if(key==='symbol'){let code;try{code=normalize(r.symbol)}catch(e){throw issue('请输入完整证券代码，如 000001.SZ。',index,key)}
+ if(source.some((x,i)=>{if(i===index)return false;try{return normalize(x.symbol)===code}catch(e){return false}}))throw issue('股票重复，请合并后填写。',index,key);if(priceMode()==='market'&&/^sh68[89]/.test(code))throw issue('该股票市价单需保护价，请选择限价单。',index,key);return code}
+ if(key==='quantity'){const raw=String(r.quantity).trim(),q=Number(raw),all=direction==='sell'&&(r.sellMode==='all'||r.sellMode===undefined&&r.quantity===0||raw==='全部');
+ if(all)return 0;
+ if(!raw||!Number.isSafeInteger(q)||q<=0||q>2147483647)throw issue('请填写大于 0 的整数股数。',index,key);return q}
+ const raw=String(r.price??'').trim(),value=Number(raw);if(!raw||!Number.isFinite(value)||value<=0)throw issue('请填写大于 0 的委托价格。',index,key);if(Number(value.toFixed(2))!==value)throw issue('股票限价最多填写两位小数。',index,key);return value
+}
+function fieldMessage(input,message){const td=input.closest('td');let text=td.querySelector('.field-error');
+ if(!message){input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby');if(text)text.remove();return}
+ input.setAttribute('aria-invalid','true');if(!text){text=document.createElement('div');text.className='field-error';td.append(text)}
+ text.id='error-'+input.getAttribute('aria-label');text.textContent=message;input.setAttribute('aria-describedby',text.id)
+}
+function checkInput(input,row,key,index){try{checkField(row,key,index,lists[direction]);fieldMessage(input,'');return true}catch(e){fieldMessage(input,e.message.replace(/^第\d+行：/,''));return false}}
+function showFirstError(e){if(e.row===undefined)return;const tr=$('rows').children[e.row],input=tr?.querySelector(e.field==='symbol'?'.code':e.field==='price'?'.price':'.quantity');if(input){fieldMessage(input,e.message.replace(/^第\d+行：/,''));input.focus();input.scrollIntoView({block:'nearest'})}}
+
+function validate(rows){if(!rows.length)throw Error('请至少添加一只股票。');if(rows.length>50)throw Error('每张清单最多设置50只股票。');return rows.map((r,i)=>{const result={symbol:checkField(r,'symbol',i,rows),quantity:checkField(r,'quantity',i,rows)};if(priceMode()==='limit')result.price=checkField(r,'price',i,rows);return result})}
+function isAll(){return direction==='sell'&&scope==='all_positions'}
+function priceMode(){return isAll()?'market':priceModes[direction]}
+function updateCount(){$('count').textContent='共 '+lists[direction].length+' 项'}
+function scheduleError(id,message){const input=$(id);input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby','schedule-error');notify('schedule-error',message);input.focus();throw Error(message)}
+function readSchedule(){
+ const clock=v=>v.length===5?v+':00':v,start=clock($('execute-time').value),end=clock($('execute-deadline').value),mode=scheduleDraft.mode;
+ if(!/^\d{2}:\d{2}:\d{2}$/.test(start))scheduleError('execute-time','请填写开始提交时间。');
+ if(!/^\d{2}:\d{2}:\d{2}$/.test(end)||start>=end)scheduleError('execute-deadline','截止时间须晚于开始时间。');
+
+ const result={mode,time:start,deadline:end};
+ if(mode==='once'){const day=$('execute-date').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(day))scheduleError('execute-date','请选择执行日期。');result.date=day}
+ return result
+}
+function render(){
+ for(const radio of document.querySelectorAll('[name=scope]'))radio.checked=radio.value===scope;
+ $('date-wrap').hidden=scheduleDraft.mode!=='once';
+ for(const radio of document.querySelectorAll('[name=schedule-mode]'))radio.checked=radio.value===scheduleDraft.mode;
+ $('schedule-help').textContent='每'+activeSettings.check_interval_seconds+'秒检查，'+(scheduleDraft.mode==='daily'?'每个交易日':'所选交易日')+'窗口内每股最多提交一次。可跨午休，仅在09:30–11:30、13:00–14:57提交；截止后不补发，也不自动撤单。';
+
+ $('buy').setAttribute('aria-pressed',String(direction==='buy'));$('sell').setAttribute('aria-pressed',String(direction==='sell'));$('range-section').hidden=direction==='buy';
+ const all=direction==='sell'&&scope==='all_positions';$('list-section').hidden=all;$('all-section').hidden=!all;$('list-title').textContent=direction==='buy'?'买入清单':'卖出清单';
+ $('quantity-heading').firstChild.textContent=direction==='buy'?'买入数量（股）':'卖出数量（股）';$('list-hint').textContent=direction==='buy'?'每只股票按填写的股数买入。':'填写股数，或选择全部可卖。';
+ const limit=priceMode()==='limit';
+ $('market').checked=!limit;$('limit').checked=limit;$('limit').disabled=all;
+ $('price-help').textContent=all?'全部持仓仅支持市价单。如需逐只设置限价，请切换为“指定股票”。':limit?(direction==='buy'?'买入成交价不高于所填限价；委托可能不成交。':'卖出成交价不低于所填限价；委托可能不成交。'):'不填写价格，按交易通道支持的市价方式提交，成交价格可能变化。';
+ $('price-title').textContent=direction==='buy'?'买入限价（元）':'卖出限价（元）';$('price-heading').hidden=$('price-col').hidden=!limit;
+ const table=$('rows').closest('table');table.style.width='';const widths=limit?['32%','32%','24%','12%']:['46%','40%','0%','14%'];[...table.querySelectorAll('col')].forEach((c,i)=>c.style.width=widths[i]);
+ table.closest('.table-wrap').classList.toggle('limit',limit);
+
+ $('rows').replaceChildren();
+ lists[direction].forEach((r,i)=>{
+  const tr=document.createElement('tr');tr.innerHTML='<td><input class="field code" aria-label="第'+(i+1)+'行股票代码" placeholder="如 000001.SZ" spellcheck="false"></td><td><div class="qty-wrap"></div></td><td class="price-cell"><div class="qty-wrap"><input class="field price" type="number" min="0" step="any" placeholder="填写价格"></div></td><td><button type="button" class="remove" aria-label="删除第'+(i+1)+'行">删除</button></td>';
+  tr.querySelector('.price-cell').hidden=!limit;const price=tr.querySelector('.price');price.setAttribute('aria-label','第'+(i+1)+'行委托价格');price.value=r.price??'';price.oninput=()=>{r.price=price.value;fieldMessage(price,'');clearMessage()};price.onblur=()=>checkInput(price,r,'price',i);
+  const code=tr.querySelector('.code');code.value=display(r.symbol);code.oninput=()=>{r.symbol=code.value;fieldMessage(code,'');clearMessage()};code.onblur=()=>{try{r.symbol=normalize(code.value);code.value=display(r.symbol)}catch(e){}checkInput(code,r,'symbol',i)};
+  const wrap=tr.querySelector('.qty-wrap'),input=document.createElement('input');input.className='field quantity';input.type='number';input.min='1';input.max='2147483647';input.step='1';input.setAttribute('aria-label','第'+(i+1)+'行股数');input.value=r.quantity||'';input.placeholder='填写股数';input.oninput=()=>{r.quantity=input.value;if(direction==='sell')r.sellMode='shares';fieldMessage(input,'');clearMessage()};input.onblur=()=>checkInput(input,r,'quantity',i);
+  if(direction==='sell'){
+   const choice=document.createElement('select');choice.className='field';choice.style.fontFamily='var(--font-sans)';choice.setAttribute('aria-label','第'+(i+1)+'行卖出方式');choice.innerHTML='<option value="all">全部可卖</option><option value="shares">指定股数</option>';choice.value=r.sellMode??(Number(r.quantity)===0?'all':'shares');wrap.append(choice);input.hidden=choice.value==='all';input.style.maxWidth='105px';choice.onchange=()=>{r.sellMode=choice.value;r.quantity=choice.value==='all'?0:1000;render();clearMessage()};wrap.append(input);
+  }else{wrap.append(input);}
+  tr.querySelector('.remove').onclick=()=>{lists[direction].splice(i,1);render();clearMessage()};$('rows').append(tr);
+ });
+ if(!lists[direction].length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="4" class="empty">尚未添加股票，点击下方添加或批量粘贴。</td>';$('rows').append(tr)}updateCount()
+}
+for(const mode of ['market','limit'])$(mode).onchange=()=>{if(mode==='limit'&&isAll())return;priceModes[direction]=mode;render();clearMessage()};
+function choose(d){direction=d;render();clearMessage()}
+$('buy').onclick=()=>choose('buy');$('sell').onclick=()=>choose('sell');
+for(const r of document.querySelectorAll('[name=scope]'))r.onchange=()=>{scope=r.value;render();clearMessage()};
+$('add').onclick=()=>{if(lists[direction].length>=50)return notify('error','每张清单最多设置50只股票。');lists[direction].push({symbol:'',quantity:direction==='buy'?1000:0});render();clearMessage();$('rows').lastElementChild.querySelector('input').focus()};
+$('form').onsubmit=async e=>{e.preventDefault();clearMessage(false);try{const schedule=readSchedule();const rows=direction==='sell'&&scope==='all_positions'?[]:validate(lists[direction]);const config={...activeSettings,direction,order_type:priceMode(),scope:direction==='buy'?'specified':scope,orders:rows,schedule};await settingsApi.save(config)}catch(e){if($('schedule-error').hidden)notify('error',e.message);showFirstError(e)}};
+$('paste-open').onclick=()=>{importDraft=null;$('paste-context').textContent='交易方向：'+(direction==='buy'?'买入':'卖出')+'　 ·　 委托类型：'+(priceMode()==='limit'?'限价单':'市价单');$('paste-confirm').textContent='确认替换';$('paste-text').value='';$('paste-text').placeholder=direction==='buy'?'000001.SZ, 1000\n600000.SH, 1000':'000001.SZ, 全部\n600000.SH, 1000';$('paste-help').textContent='每行填写“股票代码、'+(direction==='buy'?'股数':'股数或全部')+'”，用逗号、空格或制表符分隔。';if(priceMode()==='limit'){$('paste-text').placeholder=direction==='buy'?'000001.SZ, 1000, 10.50\n600000.SH, 1000, 9.80':'000001.SZ, 全部, 10.50\n600000.SH, 1000, 9.80';$('paste-help').textContent='每行填写“股票代码、股数'+(direction==='sell'?'或全部':'')+'、限价（元）”，用逗号、空格或制表符分隔。'}$('paste-error').hidden=$('paste-preview').hidden=true;$('paste-confirm').disabled=true;$('paste-dialog').showModal()};
+$('paste-text').oninput=()=>{importDraft=null;$('paste-confirm').textContent='确认替换';$('paste-confirm').disabled=true;$('paste-preview').hidden=true;$('paste-error').hidden=true};
+$('paste-check').onclick=()=>{importDraft=null;$('paste-confirm').disabled=true;$('paste-preview').hidden=$('paste-error').hidden=true;try{const text=$('paste-text').value.trim();if(!text)throw Error('请先粘贴股票清单。');const rows=text.split(/\r?\n/).filter(x=>x.trim()).map((line,i)=>{const parts=line.trim().split(/[,，\s]+/);const columns=priceMode()==='limit'?3:2;if(parts.length!==columns)throw Error('第'+(i+1)+'行须有'+(columns===3?'股票代码、数量和限价三列。':'股票代码和数量两列。'));return {symbol:parts[0],quantity:parts[1],price:parts[2],sellMode:parts[1]==='全部'?'all':'shares'}});importDraft=validate(rows);$('paste-preview').textContent=(direction==='buy'?'买入':'卖出')+' · '+(priceMode()==='limit'?'限价单':'市价单')+' · 共 '+importDraft.length+' 项\n将替换当前清单（'+lists[direction].length+' 项）\n\n'+importDraft.map(r=>display(r.symbol)+'   '+(r.quantity===0?'全部可卖':r.quantity+' 股')+(priceMode()==='limit'?'   '+r.price+' 元':'')).join('\n');$('paste-preview').hidden=false;$('paste-confirm').textContent='替换清单（'+importDraft.length+' 项）';$('paste-confirm').disabled=false}catch(e){notify('paste-error',e.message)}};
+$('paste-confirm').onclick=()=>{if(!importDraft)return;lists[direction]=importDraft;render();clearMessage();$('paste-dialog').close()};
+$('paste-cancel').onclick=()=>$('paste-dialog').close();
+const sunSvg='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>';
+const moonSvg='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 9.8A5.5 5.5 0 0 1 6.2 2.8a5.5 5.5 0 1 0 7 7z"/></svg>';
+const syncTheme=()=>{const dark=document.documentElement.dataset.theme==='dark';const label=dark?'切换为浅色模式':'切换为深色模式';$('theme').innerHTML=dark?sunSvg:moonSvg;$('theme').setAttribute('aria-label',label);$('theme').setAttribute('title',label);$('theme').setAttribute('aria-pressed',String(dark))};
+$('theme').onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';syncTheme()};syncTheme();
+for(const handle of document.querySelectorAll('.resize'))handle.onpointerdown=e=>{e.preventDefault();const th=handle.parentElement,table=th.closest('table'),col=table.querySelectorAll('col')[th.cellIndex],width=th.getBoundingClientRect().width,start=e.clientX;for(const c of table.querySelectorAll('col'))if(c!==col)c.style.width=table.rows[0].cells[[...c.parentElement.children].indexOf(c)].getBoundingClientRect().width+'px';table.style.width=table.getBoundingClientRect().width+'px';handle.setPointerCapture(e.pointerId);handle.onpointermove=x=>{col.style.width=Math.max(72,width+x.clientX-start)+'px';table.style.width='auto'};handle.onpointerup=handle.onpointercancel=()=>{handle.onpointermove=null}};
+$('execute-date').value=scheduleDraft.date;$('execute-time').value=scheduleDraft.time;$('execute-deadline').value=scheduleDraft.deadline;
+for(const [id,key] of [['execute-date','date'],['execute-time','time'],['execute-deadline','deadline']]){
+ $(id).oninput=()=>{scheduleDraft[key]=$(id).value;$(id).removeAttribute('aria-invalid');$(id).removeAttribute('aria-describedby');clearMessage()};
+}
+for(const radio of document.querySelectorAll('[name=schedule-mode]'))radio.onchange=()=>{scheduleDraft.mode=radio.value;render();clearMessage()};
+if(new URLSearchParams(location.search).get('theme')==='dark')$('theme').click();
+render();
+// 设置页运行在沙箱，由宿主绑定读写目标和权限。
+function connectSettings(hydrate) {
+ const form = $('form'), button = $('save'), pending = new Map();
+ let sessionId, sequence = 0, editable = false, loaded = false, saving = false;
+ form.inert = true;
+ button.hidden = button.disabled = true;
+ function request(operation, payload = {}) {
+  const requestId = String(++sequence);
+  return new Promise((resolve, reject) => {
+   const timer = setTimeout(() => {
+    pending.delete(requestId);
+    reject(Error('设置操作超时，请重试。'));
+   }, 10000);
+   pending.set(requestId, {resolve, reject, timer});
+   parent.postMessage({type:'strategy-settings-request', sessionId, requestId, operation, payload}, '*');
+  });
+ }
+ addEventListener('message', async event => {
+  const msg = event.data;
+  if (parent === window || event.source !== parent || !msg || typeof msg !== 'object') return;
+  if (msg.type === 'strategy-settings-init' && !sessionId && typeof msg.sessionId === 'string' && msg.sessionId) {
+   sessionId = msg.sessionId;
+   editable = msg.context?.editable === true;
+   try {
+    const result = await request('read');
+    if (result?.configExists === true) hydrate(JSON.parse(result.settingsJson));
+    else if (result?.configExists !== false) throw Error('未收到有效的配置读取结果。');
+    loaded = true;
+    form.inert = !editable;
+    button.hidden = button.disabled = !editable;
+   } catch (error) { notify('error', '读取设置失败：' + error.message); }
+   return;
+  }
+  if (msg.type !== 'strategy-settings-response' || msg.sessionId !== sessionId) return;
+  const handler = pending.get(msg.requestId);
+  if (!handler) return;
+  clearTimeout(handler.timer);
+  pending.delete(msg.requestId);
+  if (msg.ok === true) handler.resolve(msg.data);
+  else handler.reject(Error(msg.error?.message || '设置操作失败。'));
+ });
+ if (parent !== window) parent.postMessage({type:'strategy-settings-ready'}, '*');
+ return {
+  read() {
+   if (!sessionId) return Promise.reject(Error('设置会话尚未初始化。'));
+   return request('read');
+  },
+  close() {
+   if (!sessionId) return Promise.reject(Error('设置会话尚未初始化。'));
+   return request('close');
+  },
+  async save(config) {
+   if (!editable || !loaded) throw Error('当前设置不可编辑。');
+   if (saving) throw Error('正在保存，请等待完成。');
+   saving = true;
+   button.disabled = true;
+   form.inert = true;
+   try {
+    await request('save', {settingsJson:JSON.stringify(config)});
+    $('dirty').hidden = true;
+    notify('feedback', '设置已保存。');
+   } finally {
+    saving = false;
+    form.inert = false;
+    button.disabled = false;
+   }
+  }
+ };
+}
+function isObject(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
+function requireSettings(condition) { if (!condition) throw Error('配置字段有误，请检查当前 settings.json。'); }
+function validateCommon(config) {
+ requireSettings(isObject(config) && [3,5].includes(config.check_interval_seconds));
+ const sim = config.simulation;
+ requireSettings(isObject(sim) && Number.isFinite(sim.initial_cash) && sim.initial_cash > 0 &&
+  Array.isArray(sim.positions) && sim.positions.length <= 50);
+ const symbols = new Set();
+ for (const row of sim.positions) {
+  requireSettings(isObject(row) && typeof row.symbol === 'string' && /^(sh|sz)\d{6}$/.test(row.symbol) &&
+   !symbols.has(row.symbol) && Number.isSafeInteger(row.quantity) && row.quantity > 0);
+  symbols.add(row.symbol);
+ }
+}
+// 沙箱不允许原生提交，按钮显式调用同一校验与保存处理器。
+$('save').type = 'button';
+$('save').onpointerdown = event => event.preventDefault();
+$('save').onclick = event => { void $('form').onsubmit(event); };
+function hydrateSettings(config) {
+ validateCommon(config);
+ requireSettings(config.version === 2 && ['buy','sell'].includes(config.direction) &&
+  ['specified','all_positions'].includes(config.scope) && ['market','limit'].includes(config.order_type) &&
+  Array.isArray(config.orders) &&
+  (config.scope === 'specified' ? config.orders.length >= 1 && config.orders.length <= 50 :
+   config.direction === 'sell' && config.order_type === 'market' && config.orders.length === 0));
+ const symbols = new Set();
+ for (const row of config.orders) {
+  requireSettings(isObject(row) && typeof row.symbol === 'string' && /^(sh|sz)\d{6}$/.test(row.symbol) &&
+   !symbols.has(row.symbol) && !('side' in row) && Number.isInteger(row.quantity) && row.quantity <= 2147483647 &&
+   row.quantity >= (config.direction === 'buy' ? 1 : 0) &&
+   (config.order_type === 'limit' ? Number.isFinite(row.price) && row.price > 0 && Number(row.price.toFixed(2)) === row.price :
+    !('price' in row) && !/^sh68[89]/.test(row.symbol)));
+  symbols.add(row.symbol);
+ }
+ const plan = config.schedule;
+ const validClock = text => typeof text === 'string' && /^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(text);
+ requireSettings(isObject(plan) && ['once','daily'].includes(plan.mode) &&
+  validClock(plan.time) && validClock(plan.deadline) && plan.time < plan.deadline);
+ if (plan.mode === 'once') {
+  const date = new Date(plan.date + 'T00:00:00Z');
+  requireSettings(typeof plan.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(plan.date) &&
+   !Number.isNaN(date.valueOf()) && date.toISOString().slice(0,10) === plan.date && !plan.date.startsWith('0000'));
+ }
+ activeSettings = config;
+ direction = config.direction;
+ scope = config.scope;
+ priceModes[direction] = config.order_type;
+ lists[direction] = config.orders.map(row => ({...row}));
+ Object.assign(scheduleDraft, plan, {date:plan.date ?? ''});
+ $('execute-date').value = scheduleDraft.date;
+ $('execute-time').value = scheduleDraft.time;
+ $('execute-deadline').value = scheduleDraft.deadline;
+ render();
+}
+const settingsApi = connectSettings(hydrateSettings);
+window.settingsApi = settingsApi;
+</script>
+</body>
+</html>

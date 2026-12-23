@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "check_interval_seconds": 3,
+  "schedule": {
+    "mode": "daily",
+    "time": "09:30:00",
+    "deadline": "09:35:00"
+  },
+  "scope": "all_positions",
+  "orders": [],
+  "simulation": {
+    "initial_cash": 200000,
+    "positions": [
+      {
+        "symbol": "sz000001",
+        "quantity": 10000
+      }
+    ]
+  },
+  "direction": "sell",
+  "order_type": "market"
+}

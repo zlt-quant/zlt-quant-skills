@@ -1,0 +1,92 @@
+{
+  "version": "2026.11.30",
+  "source_repository": "py-template",
+  "source_commit": "eec320ea06ea7bc23e2222a0ba2d53c5fcb4eaaa",
+  "source_dirty": false,
+  "scope": "智能交易模板生成；参考快照不构成目标环境验收",
+  "ui_source": "zlt-ui/assets/zlt-ui.css",
+  "ui_original_sha256": "7c94814290682e182f5b2541f8d533e7fa8fe95eac7751ec8c84674a3bd89673",
+  "ui_transform": "仅删除8个@font-face块，以系统字体回退实现独立单页；其余内容不变",
+  "ui_inline_sha256": "b5f5c32f666320464981a3940eede80a8952e456511422c2582549b64e910793",
+  "files": [
+    {
+      "path": "assets/examples/X01/main.py",
+      "source": "py-template/smart_order/X01/main.py",
+      "sha256": "5640195966e258e51939d9ea8d5cf7422432e38e9a8ee24677d0a69e0006d77a"
+    },
+    {
+      "path": "assets/examples/X01/settings.html",
+      "source": "py-template/smart_order/X01/settings.html",
+      "sha256": "d9a4e03e7b50b700c8bd4320b495585c07d4b64fbfe7637ccc9fb682c1bdfeb3"
+    },
+    {
+      "path": "assets/examples/X01/settings.json",
+      "source": "py-template/smart_order/X01/settings.json",
+      "sha256": "32ba150b12b3340188e9bc51a62fd6c4f24050d407fef8e544e91661e04e74a8"
+    },
+    {
+      "path": "assets/examples/X02/main.py",
+      "source": "py-template/smart_order/X02/main.py",
+      "sha256": "ff5eb84b17f044eff737d100b8ef9afd4769663a33b87a019895a7f2ff3487c3"
+    },
+    {
+      "path": "assets/examples/X02/settings.html",
+      "source": "py-template/smart_order/X02/settings.html",
+      "sha256": "8249ea281bfe41b9cb16c6f47ee9c3c404390ba983d611fb39ca296a638e259d"
+    },
+    {
+      "path": "assets/examples/X02/settings.json",
+      "source": "py-template/smart_order/X02/settings.json",
+      "sha256": "0d02f1a6f044ed4289add79c0eab886fab379be439d9090adb774f577cb31bd9"
+    },
+    {
+      "path": "assets/examples/B06/main.py",
+      "source": "py-template/smart_order/B06/main.py",
+      "sha256": "46bbcbd096c7b892dbf9fa5c3063a46b2dfe1bc361eb884c69e1b9293a842c90"
+    },
+    {
+      "path": "assets/examples/B06/settings.html",
+      "source": "py-template/smart_order/B06/settings.html",
+      "sha256": "fe831cdc46e3e741f038d64ae332ddca1b41dddccf5c4c59a5c72b7767a2f253"
+    },
+    {
+      "path": "assets/examples/B06/settings.json",
+      "source": "py-template/smart_order/B06/settings.json",
+      "sha256": "083134ed258bf600cae780672bbd8c3e7c85401b3faeadcb2de8de46da0a4319"
+    }
+  ],
+  "adaptations": [
+    "设置调用统一为settingsApi.read/save(config)/close",
+    "明确postMessage参数及新旧包装层参数区别",
+    "仅更新随包页面包装层；原始来源哈希仍记录原始快照",
+    "在局部样式层补齐--control-h-md/--motion-fast与连续性动画令牌，统一--bg-overlay与主题切换外观，保留zlt-ui.css原字节",
+    "示例 main.py 改用公开 zlt.run_interval(...) 替代私有 zlt_strategy_exec.schedule 注入，并显式归一化 quote.paused"
+  ],
+  "adapted_files": [
+    {
+      "path": "assets/examples/X01/settings.html",
+      "sha256": "75d697c4ad37108bbe1afdc46ffe63aa4b05d6a6c4d144699fc8df86091cbaae"
+    },
+    {
+      "path": "assets/examples/X02/settings.html",
+      "sha256": "82d39ceb7971d31bedb24ebbaf7c6c09eb71d2cd61f40fa9e3580d4e670df827"
+    },
+    {
+      "path": "assets/examples/B06/settings.html",
+      "sha256": "263dcebc7d907d84c832f88523fe5480a657f8cdf604042d5a93eae97f051b0b"
+    },
+    {
+      "path": "assets/examples/X01/main.py",
+      "sha256": "e4e22dd0144d71d871e82ec37532108208249472b6d3c031a48ede84ab63d220"
+    },
+    {
+      "path": "assets/examples/X02/main.py",
+      "sha256": "73584f2d1ea6b689c669480dd7b970986ec45d7962db0cfcf9e30117a9630f35"
+    },
+    {
+      "path": "assets/examples/B06/main.py",
+      "sha256": "ceceeead8b2a1a8b141c9d5710f76d31e2ff195236ee2c39fa57c961ba7cac29"
+    }
+  ],
+  "validation": "Skill元数据、3参考结构、骨架与3参考浏览器模拟宿主读写/关闭通过；未验证真实平台文件写入"
+}

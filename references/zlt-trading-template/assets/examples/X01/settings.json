@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "direction": "buy",
+  "scope": "specified",
+  "order_type": "market",
+  "check_interval_seconds": 3,
+  "orders": [
+    {
+      "symbol": "sz000001",
+      "quantity": 1000
+    },
+    {
+      "symbol": "sh600000",
+      "quantity": 1000
+    }
+  ],
+  "simulation": {
+    "initial_cash": 200000,
+    "positions": []
+  }
+}

@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智量通数据网页分享海报</title>
+  <style>
+    :root {
+      --bg-app: #f7f8fa;
+      --bg-surface-0: #ffffff;
+      --bg-surface-1: #f0f2f5;
+      --bg-selected: #f0f5f9;
+      --fg-1: #16181d;
+      --fg-2: #383d45;
+      --fg-3: #6c737d;
+      --border-default: #e3e6ea;
+      --border-strong: #cdd2d9;
+      --brand-blue-500: #1683e8;
+      --brand-blue-400: #2593f4;
+      --fg-link: #246db2;
+      --market-up-text: #d62c26;
+      --market-up-bg: rgba(214, 44, 38, 0.08);
+      --market-down-text: #059669;
+      --market-down-bg: rgba(5, 150, 105, 0.08);
+      --market-flat-500: #6c737d;
+      --danger-text: #b62520;
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --dur-reduced-fade: 150ms;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 16px 88px;
+      background: var(--bg-app);
+      color: var(--fg-1);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .toolbar {
+      width: min(750px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-surface-0);
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--fg-2);
+    }
+
+    .export-preview {
+      width: min(750px, 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--bg-surface-0);
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--fg-2);
+    }
+
+    .export-preview.is-visible { display: flex; }
+
+    .export-preview img {
+      width: min(375px, 100%);
+      height: auto;
+      display: block;
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 0;
+      border-radius: 4px;
+      background: var(--brand-blue-500);
+      color: #ffffff;
+      padding: 9px 16px;
+      font: 600 13px/1.2 var(--font-sans);
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .btn-primary:hover { background: var(--brand-blue-400); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary:focus-visible { outline: 2px solid var(--brand-blue-500); outline-offset: 2px; }
+
+    .status-note {
+      font-size: 12px;
+      color: var(--fg-3);
+    }
+
+    .poster-frame {
+      width: 750px;
+      max-width: 100%;
+      background: var(--bg-app);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 20px 48px rgba(22, 24, 29, 0.12);
+    }
+
+    .poster-top-band {
+      height: 6px;
+      background: linear-gradient(90deg, var(--fg-link) 0%, var(--brand-blue-500) 68%, var(--brand-blue-400) 100%);
+    }
+
+    .poster-inner {
+      padding: 32px 40px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .masthead-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .masthead-logo {
+      height: 28px;
+      width: auto;
+      display: block;
+      flex: none;
+    }
+
+    .masthead-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border-strong);
+      flex: none;
+    }
+
+    .eyebrow {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--fg-link);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timestamp {
+      padding: 5px 11px;
+      border-radius: 4px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface-0);
+      color: var(--fg-2);
+      font: 600 13px/1.2 var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .headline h1 {
+      margin: 0;
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.22;
+      color: var(--fg-1);
+    }
+
+    .headline p {
+      margin: 10px 0 0;
+      font-size: 16.5px;
+      line-height: 1.65;
+      color: var(--fg-2);
+      text-wrap: pretty;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface-0);
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      padding: 16px 18px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg-3);
+    }
+
+    .kpi-value {
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--fg-1);
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono), var(--font-sans);
+      overflow-wrap: anywhere;
+    }
+
+    .kpi-value.is-compact {
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    .kpi-delta {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--bg-surface-1);
+      color: var(--fg-2);
+    }
+
+    .kpi-card.is-up .kpi-value,
+    .kpi-card.is-up .kpi-delta {
+      color: var(--market-up-text);
+    }
+
+    .kpi-card.is-up .kpi-delta {
+      background: var(--market-up-bg);
+    }
+
+    .kpi-card.is-down .kpi-value,
+    .kpi-card.is-down .kpi-delta {
+      color: var(--market-down-text);
+    }
+
+    .kpi-card.is-down .kpi-delta {
+      background: var(--market-down-bg);
+    }
+
+    .qr-stage {
+      background: var(--bg-surface-0);
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      padding: 26px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .qr-box {
+      width: min(248px, 100%);
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-default);
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+    }
+
+    .qr-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .qr-error {
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--danger-text);
+    }
+
+    .scan-title {
+      margin: 4px 0 0;
+      font-size: 19px;
+      font-weight: 750;
+      color: var(--fg-1);
+    }
+
+    .scan-hint {
+      margin: -4px 0 0;
+      font-size: 13.5px;
+      color: var(--fg-3);
+    }
+
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .highlight-card {
+      background: var(--bg-surface-0);
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      padding: 15px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .highlight-index {
+      font: 700 11px/1 var(--font-mono);
+      color: var(--brand-blue-500);
+    }
+
+    .highlight-card h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--fg-1);
+    }
+
+    .highlight-card p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--fg-2);
+    }
+
+    .poster-footer {
+      padding-top: 16px;
+      border-top: 1px solid var(--border-default);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .source-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-glyph {
+      width: 22px;
+      height: 22px;
+      display: block;
+      flex: none;
+    }
+
+    .source-tag {
+      font-size: 13px;
+      color: var(--fg-2);
+      font-weight: 600;
+    }
+
+    .brand-domain {
+      font: 600 12.5px/1 var(--font-mono);
+      color: var(--fg-link);
+    }
+
+    .disclaimer {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--fg-3);
+    }
+
+    @media (max-width: 640px) {
+      .poster-inner { padding: 24px 20px; gap: 18px; }
+      .masthead { flex-wrap: wrap; }
+      .headline h1 { font-size: 28px; }
+      .kpi-grid, .highlights { grid-template-columns: 1fr; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+    }
+
+    body.poster-only {
+      padding: 0;
+      gap: 0;
+      background: var(--bg-app);
+      display: block;
+    }
+
+    body.poster-only .toolbar,
+    body.poster-only .export-preview {
+      display: none !important;
+    }
+
+    body.poster-only .poster-frame {
+      width: 750px;
+      max-width: 750px;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: var(--dur-reduced-fade) !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: var(--dur-reduced-fade) !important;
+        transition-property: opacity, color, background-color, border-color !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .toolbar, .export-preview { display: none !important; }
+      .poster-frame { box-shadow: none; border: 0; border-radius: 0; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar" role="region" aria-label="海报导出工具栏">
+    <div>
+      <strong>微信分享海报预览</strong>
+      <span id="export-status" class="status-note"> · 内置智量通官方标识与矢量二维码，离线可导出 2x 高清 PNG</span>
+    </div>
+    <div class="toolbar-actions">
+      <button id="export-png-btn" class="btn-primary" type="button">导出高清 PNG 海报</button>
+    </div>
+  </div>
+
+  <div id="export-preview-box" class="export-preview" role="region" aria-label="已导出海报图片">
+    <span id="export-preview-hint">长按或右键下方图片即可保存高清 PNG 海报</span>
+    <img id="export-preview-img" alt="已导出的智量通分享海报" />
+  </div>
+
+  <article id="poster-canvas" class="poster-frame" aria-label="智量通分享海报">
+    <div class="poster-top-band"></div>
+    <div class="poster-inner">
+      <header class="masthead">
+        <div class="masthead-brand">
+          <img id="el-wordmark" class="masthead-logo" alt="智量通科技" />
+          <span id="el-eyebrow-sep" class="masthead-sep" aria-hidden="true"></span>
+          <span id="el-eyebrow" class="eyebrow"></span>
+        </div>
+        <div id="el-timestamp" class="timestamp"></div>
+      </header>
+
+      <section class="headline">
+        <h1 id="el-title"></h1>
+        <p id="el-subtitle"></p>
+      </section>
+
+      <section id="el-kpis" class="kpi-grid" aria-label="核心指标"></section>
+
+      <section class="qr-stage" aria-label="扫码打开交互网页">
+        <div id="el-qr" class="qr-box"></div>
+        <p id="el-scan-label" class="scan-title"></p>
+        <p id="el-scan-hint" class="scan-hint"></p>
+      </section>
+
+      <section id="el-highlights" class="highlights" aria-label="页面亮点"></section>
+
+      <footer class="poster-footer">
+        <div class="brand-row">
+          <div class="source-mark">
+            <img id="el-glyph" class="footer-glyph" alt="智量通" />
+            <span id="el-source" class="source-tag"></span>
+          </div>
+          <span id="el-brand-domain" class="brand-domain"></span>
+        </div>
+        <p id="el-disclaimer" class="disclaimer"></p>
+      </footer>
+    </div>
+  </article>
+
+  <!-- 替换此 JSON 块即可生成任意主题海报；url 必须为真实公网 HTTPS 分享链接原文，字符串中的 <、>、& 须转义为 \u003c、\u003e、\u0026 防标签逃逸 -->
+  <script id="poster-data" type="application/json">
+  {
+    "eyebrow": "智量通量化互动看板",
+    "timestamp": "待填入数据时点",
+    "title": "请替换为本次组件标题",
+    "subtitle": "将真实智量通数据摘要填入此处，用于微信群与朋友圈预览。",
+    "url": "https://www.zltkj.site",
+    "scanLabel": "微信长按识别二维码 · 打开交互网页",
+    "scanHint": "免登录直看 · 手机端适配 · 内置一键复刻",
+    "kpis": [
+      { "label": "核心指标 1", "value": "--", "delta": "待填真实值", "tone": "neutral" },
+      { "label": "核心指标 2", "value": "--", "delta": "待填真实值", "tone": "neutral" },
+      { "label": "核心指标 3", "value": "--", "delta": "待填真实值", "tone": "neutral" }
+    ],
+    "highlights": [
+      { "title": "权威单一口径", "desc": "智量通量化数据直出" },
+      { "title": "微信手机适配", "desc": "免登录直看，卡片图表随时查" },
+      { "title": "一键复刻同款", "desc": "复制配方即可用自己条件重跑" }
+    ],
+    "dataSource": "数据源：智量通量化数据",
+    "agentUrl": "https://www.zltkj.site",
+    "disclaimer": "本页面由创作者基于智量通数据工具自主生成，仅供客观数据展示，不构成投资建议。"
+  }
+  </script>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* Minimal ISO/IEC 18004 QR Code encoder (Byte mode, EC Level M, Versions 1..14) */
+    var GF_EXP = new Uint8Array(512);
+    var GF_LOG = new Uint8Array(256);
+    (function initGF() {
+      var x = 1;
+      for (var i = 0; i < 255; i++) {
+        GF_EXP[i] = x;
+        GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (var j = 255; j < 512; j++) GF_EXP[j] = GF_EXP[j - 255];
+    })();
+
+    function gfMul(a, b) {
+      return a === 0 || b === 0 ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+    }
+
+    function rsGenerator(degree) {
+      var poly = [1];
+      for (var i = 0; i < degree; i++) {
+        var next = new Array(poly.length + 1).fill(0);
+        for (var j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], GF_EXP[i]);
+        }
+        poly = next;
+      }
+      return poly;
+    }
+
+    function rsRemainder(data, ecLen) {
+      var gen = rsGenerator(ecLen);
+      var res = new Uint8Array(ecLen);
+      for (var i = 0; i < data.length; i++) {
+        var factor = data[i] ^ res[0];
+        for (var j = 0; j < ecLen - 1; j++) res[j] = res[j + 1];
+        res[ecLen - 1] = 0;
+        if (factor !== 0) {
+          for (var k = 0; k < ecLen; k++) res[k] ^= gfMul(gen[k + 1], factor);
+        }
+      }
+      return res;
+    }
+
+    /* ISO/IEC 18004 Table 9 — EC Level M, Versions 1..14: [totalCw, ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data] */
+    var VER_M = [
+      null,
+      [26, 10, 1, 16, 0, 0],
+      [44, 16, 1, 28, 0, 0],
+      [70, 26, 1, 44, 0, 0],
+      [100, 18, 2, 32, 0, 0],
+      [134, 24, 2, 43, 0, 0],
+      [172, 16, 4, 27, 0, 0],
+      [196, 18, 4, 31, 0, 0],
+      [242, 22, 2, 38, 2, 39],
+      [292, 22, 3, 36, 2, 37],
+      [346, 26, 4, 43, 1, 44],
+      [404, 30, 1, 50, 4, 51],
+      [466, 22, 6, 36, 2, 37],
+      [532, 22, 8, 37, 1, 38],
+      [581, 24, 4, 40, 5, 41]
+    ];
+
+    var ALIGN_LOC = [
+      null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+      [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50],
+      [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66]
+    ];
+
+    function utf8Bytes(str) {
+      if (typeof TextEncoder !== "undefined") return Array.from(new TextEncoder().encode(str));
+      var out = [];
+      for (var i = 0; i < str.length; i++) {
+        var c = str.charCodeAt(i);
+        if (c < 0x80) out.push(c);
+        else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+        else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+      return out;
+    }
+
+    function encodeQR(text) {
+      var bytes = utf8Bytes(text);
+      var ver = 0;
+      for (var v = 1; v < VER_M.length; v++) {
+        var spec = VER_M[v];
+        var dataCap = spec[2] * spec[3] + spec[4] * spec[5];
+        var ccBits = v >= 10 ? 16 : 8;
+        var neededBytes = Math.ceil((4 + ccBits + bytes.length * 8) / 8);
+        if (neededBytes <= dataCap) { ver = v; break; }
+      }
+      if (!ver) throw new Error("URL 过长，超出 QR V14 编码容量");
+
+      var s = VER_M[ver];
+      var ecPerBlock = s[1], g1B = s[2], g1D = s[3], g2B = s[4], g2D = s[5];
+      var totalDataCw = g1B * g1D + g2B * g2D;
+
+      var bits = [];
+      function pushBits(val, len) {
+        for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+      }
+      pushBits(0x4, 4); /* Byte mode */
+      pushBits(bytes.length, ver >= 10 ? 16 : 8);
+      for (var bi = 0; bi < bytes.length; bi++) pushBits(bytes[bi], 8);
+      var maxBits = totalDataCw * 8;
+      var term = Math.min(4, maxBits - bits.length);
+      pushBits(0, term);
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      var dataCw = [];
+      for (var p = 0; p < bits.length; p += 8) {
+        var b = 0;
+        for (var k = 0; k < 8; k++) b = (b << 1) | bits[p + k];
+        dataCw.push(b);
+      }
+      var pad = [0xec, 0x11];
+      var pi = 0;
+      while (dataCw.length < totalDataCw) { dataCw.push(pad[pi & 1]); pi++; }
+
+      var blocks = [];
+      var ecs = [];
+      var offset = 0;
+      for (var b1 = 0; b1 < g1B; b1++) {
+        var d1 = dataCw.slice(offset, offset + g1D);
+        offset += g1D;
+        blocks.push(d1);
+        ecs.push(rsRemainder(d1, ecPerBlock));
+      }
+      for (var b2 = 0; b2 < g2B; b2++) {
+        var d2 = dataCw.slice(offset, offset + g2D);
+        offset += g2D;
+        blocks.push(d2);
+        ecs.push(rsRemainder(d2, ecPerBlock));
+      }
+
+      var stream = [];
+      var maxD = Math.max(g1D, g2D);
+      for (var di = 0; di < maxD; di++) {
+        for (var blk = 0; blk < blocks.length; blk++) {
+          if (di < blocks[blk].length) stream.push(blocks[blk][di]);
+        }
+      }
+      for (var ei = 0; ei < ecPerBlock; ei++) {
+        for (var eblk = 0; eblk < ecs.length; eblk++) stream.push(ecs[eblk][ei]);
+      }
+
+      var size = ver * 4 + 17;
+      var isFunc = Array.from({ length: size }, function () { return new Uint8Array(size); });
+      var base = Array.from({ length: size }, function () { return new Uint8Array(size); });
+
+      function setFunc(r, c, dark) {
+        if (r < 0 || r >= size || c < 0 || c >= size) return;
+        base[r][c] = dark ? 1 : 0;
+        isFunc[r][c] = 1;
+      }
+
+      function drawFinder(r, c) {
+        for (var dr = -1; dr <= 7; dr++) {
+          for (var dc = -1; dc <= 7; dc++) {
+            var rr = r + dr, cc = c + dc;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            var inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            var dark = inside && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+            setFunc(rr, cc, dark);
+          }
+        }
+      }
+
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      for (var t = 8; t < size - 8; t++) {
+        setFunc(6, t, t % 2 === 0);
+        setFunc(t, 6, t % 2 === 0);
+      }
+
+      var locs = ALIGN_LOC[ver];
+      for (var a = 0; a < locs.length; a++) {
+        for (var c2 = 0; c2 < locs.length; c2++) {
+          if ((a === 0 && c2 === 0) || (a === 0 && c2 === locs.length - 1) || (a === locs.length - 1 && c2 === 0)) continue;
+          var ar = locs[a], ac = locs[c2];
+          for (var dr2 = -2; dr2 <= 2; dr2++) {
+            for (var dc2 = -2; dc2 <= 2; dc2++) {
+              var m = Math.max(Math.abs(dr2), Math.abs(dc2));
+              setFunc(ar + dr2, ac + dc2, m !== 1);
+            }
+          }
+        }
+      }
+
+      /* Reserve format info areas & dark module */
+      for (var f = 0; f < 9; f++) {
+        if (f !== 6) { setFunc(8, f, false); setFunc(f, 8, false); }
+      }
+      for (var f2 = 0; f2 < 8; f2++) {
+        setFunc(8, size - 1 - f2, false);
+        setFunc(size - 1 - f2, 8, false);
+      }
+      setFunc(size - 8, 8, true);
+
+      /* Version info for V >= 7 */
+      if (ver >= 7) {
+        var rem = ver;
+        for (var vi = 0; vi < 12; vi++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+        var vbits = (ver << 12) | rem;
+        for (var idx = 0; idx < 18; idx++) {
+          var bit = ((vbits >>> idx) & 1) !== 0;
+          var r0 = Math.floor(idx / 3), c0 = size - 11 + (idx % 3);
+          setFunc(r0, c0, bit);
+          setFunc(c0, r0, bit);
+        }
+      }
+
+      /* Place data bits */
+      var bitIdx = 0;
+      var totalBits = stream.length * 8;
+      for (var right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        var upward = ((right + 1) & 2) === 0;
+        for (var step = 0; step < size; step++) {
+          var row = upward ? size - 1 - step : step;
+          for (var dx = 0; dx < 2; dx++) {
+            var col = right - dx;
+            if (isFunc[row][col]) continue;
+            var val = 0;
+            if (bitIdx < totalBits) {
+              val = (stream[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+            }
+            base[row][col] = val;
+            bitIdx++;
+          }
+        }
+      }
+
+      function maskCond(mask, r, c) {
+        switch (mask) {
+          case 0: return (r + c) % 2 === 0;
+          case 1: return r % 2 === 0;
+          case 2: return c % 3 === 0;
+          case 3: return (r + c) % 3 === 0;
+          case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+          case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+          case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+          default: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+        }
+      }
+
+      function formatBits(mask) {
+        /* EC Level M = 00 */
+        var data = (0 << 3) | mask;
+        var r = data;
+        for (var i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+        return ((data << 10) | r) ^ 0x5412;
+      }
+
+      function applyMask(mask) {
+        var g = base.map(function (row) { return Uint8Array.from(row); });
+        for (var r = 0; r < size; r++) {
+          for (var c = 0; c < size; c++) {
+            if (!isFunc[r][c] && maskCond(mask, r, c)) g[r][c] ^= 1;
+          }
+        }
+        var fb = formatBits(mask);
+        for (var i = 0; i < 6; i++) g[8][i] = (fb >>> (14 - i)) & 1;
+        g[8][7] = (fb >>> 8) & 1;
+        g[8][8] = (fb >>> 7) & 1;
+        g[7][8] = (fb >>> 6) & 1;
+        for (var j = 0; j < 6; j++) g[5 - j][8] = (fb >>> (5 - j)) & 1;
+
+        for (var k = 0; k < 8; k++) g[8][size - 1 - k] = (fb >>> k) & 1;
+        for (var m = 0; m < 7; m++) g[size - 1 - m][8] = (fb >>> (14 - m)) & 1;
+        return g;
+      }
+
+      function penalty(g) {
+        var score = 0;
+        var darkCount = 0;
+        for (var r = 0; r < size; r++) {
+          var runColor = g[r][0], runLen = 1;
+          for (var c = 1; c < size; c++) {
+            if (g[r][c] === runColor) { runLen++; }
+            else { if (runLen >= 5) score += runLen - 2; runColor = g[r][c]; runLen = 1; }
+          }
+          if (runLen >= 5) score += runLen - 2;
+        }
+        for (var c2 = 0; c2 < size; c2++) {
+          var rc = g[0][c2], rl = 1;
+          for (var r2 = 1; r2 < size; r2++) {
+            if (g[r2][c2] === rc) { rl++; }
+            else { if (rl >= 5) score += rl - 2; rc = g[r2][c2]; rl = 1; }
+          }
+          if (rl >= 5) score += rl - 2;
+        }
+        for (var r3 = 0; r3 < size; r3++) {
+          for (var c3 = 0; c3 < size; c3++) {
+            darkCount += g[r3][c3];
+            if (r3 < size - 1 && c3 < size - 1) {
+              var v0 = g[r3][c3];
+              if (v0 === g[r3][c3 + 1] && v0 === g[r3 + 1][c3] && v0 === g[r3 + 1][c3 + 1]) score += 3;
+            }
+          }
+        }
+        var ratio = Math.abs((darkCount * 100) / (size * size) - 50);
+        score += Math.floor(ratio / 5) * 10;
+        return score;
+      }
+
+      var bestGrid = null;
+      var bestScore = Infinity;
+      for (var mask = 0; mask < 8; mask++) {
+        var cand = applyMask(mask);
+        var sc = penalty(cand);
+        if (sc < bestScore) { bestScore = sc; bestGrid = cand; }
+      }
+      return bestGrid;
+    }
+
+    function renderQrSvgNode(grid) {
+      var ns = "http://www.w3.org/2000/svg";
+      var quiet = 4;
+      var size = grid.length;
+      var full = size + quiet * 2;
+      var paths = [];
+      for (var r = 0; r < size; r++) {
+        for (var c = 0; c < size; c++) {
+          if (grid[r][c]) paths.push("M" + (c + quiet) + "," + (r + quiet) + "h1v1h-1z");
+        }
+      }
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 " + full + " " + full);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "网页二维码");
+      var bg = document.createElementNS(ns, "rect");
+      bg.setAttribute("width", String(full));
+      bg.setAttribute("height", String(full));
+      bg.setAttribute("fill", "#ffffff");
+      var pathEl = document.createElementNS(ns, "path");
+      pathEl.setAttribute("d", paths.join(""));
+      pathEl.setAttribute("fill", "#16181d");
+      svg.append(bg, pathEl);
+      return svg;
+    }
+
+    function setQrError(wrap, message) {
+      var box = document.createElement("div");
+      box.className = "qr-error";
+      box.textContent = toText(message);
+      wrap.replaceChildren(box);
+    }
+
+    function isPrivateOrReservedIpv4(host) {
+      if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return false;
+      var parts = host.split(".").map(function (seg) { return Number(seg); });
+      if (parts.some(function (n) { return isNaN(n) || n < 0 || n > 255; })) return true;
+      var a = parts[0], b = parts[1];
+      if (a === 0 || a === 10 || a === 127 || a >= 224) return true;
+      if (a === 100 && b >= 64 && b <= 127) return true;
+      if (a === 169 && b === 254) return true;
+      if (a === 172 && b >= 16 && b <= 31) return true;
+      if (a === 192 && b === 168) return true;
+      return false;
+    }
+
+    function normalizePublicHttpsUrl(value) {
+      if (typeof value !== "string") return "";
+      var trimmed = value.trim();
+      if (!trimmed) return "";
+      try {
+        var parsed = new URL(trimmed);
+        if (parsed.protocol !== "https:") return "";
+        if (parsed.username || parsed.password) return "";
+        var rawHost = parsed.hostname.toLowerCase().replace(/\.+$/, "");
+        var host = rawHost.replace(/^\[(.*)\]$/, "$1");
+        if (!host || host.indexOf(":") !== -1 || host.indexOf(".") === -1) return "";
+        if (
+          host === "localhost" ||
+          host.endsWith(".localhost") ||
+          host.endsWith(".local") ||
+          host.endsWith(".internal") ||
+          host.endsWith(".lan") ||
+          host.endsWith(".home.arpa")
+        ) {
+          return "";
+        }
+        if (isPrivateOrReservedIpv4(host)) return "";
+        return parsed.href;
+      } catch (_err) {
+        return "";
+      }
+    }
+
+    function toText(value) {
+      return String(value == null ? "" : value);
+    }
+
+    function formatEyebrow(raw) {
+      var text = toText(raw).trim();
+      text = text.replace(/^(智量通数据驱动|智量通科技|智量通|ZLTQuant|ZLT)\s*[·|｜\-\u2014/:：]\s*/i, "");
+      if (text === "智量通数据驱动") return "数据驱动";
+      return text;
+    }
+
+    function formatBrandDomain(raw) {
+      if (raw === "") return "";
+      var text = toText(raw == null ? "https://www.zltkj.site" : raw).trim();
+      if (!text) return "";
+      var safeHref = normalizePublicHttpsUrl(text);
+      if (!safeHref) return "";
+      var parsed = new URL(safeHref);
+      var host = parsed.hostname.replace(/^www\./i, "");
+      var path = (parsed.pathname || "").replace(/\/+$/, "");
+      return host + path;
+    }
+
+    function loadImage(src) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.onload = function () { resolve(img); };
+        img.onerror = function () { reject(new Error("logo decode failed")); };
+        img.src = src;
+      });
+    }
+
+    function splitGraphemes(text) {
+      if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+        var seg = new Intl.Segmenter("zh-CN", { granularity: "grapheme" });
+        return Array.from(seg.segment(text), function (item) { return item.segment; });
+      }
+      return Array.from(text);
+    }
+
+    function truncateLine(ctx, text, maxWidth) {
+      var s = toText(text).replace(/\s+/g, " ").trim();
+      if (!s || maxWidth <= 0) return "";
+      if (ctx.measureText(s).width <= maxWidth) return s;
+      var ellipsis = "…";
+      var chars = splitGraphemes(s);
+      var out = "";
+      for (var i = 0; i < chars.length; i++) {
+        if (ctx.measureText(out + chars[i] + ellipsis).width > maxWidth) break;
+        out += chars[i];
+      }
+      return out ? out + ellipsis : ellipsis;
+    }
+
+    function wrapLines(ctx, text, maxWidth, maxLines) {
+      var raw = toText(text);
+      if (!raw.trim() || maxWidth <= 0) return [];
+      var paragraphs = raw.split(/\r?\n/);
+      var lines = [];
+      var overflowed = false;
+      for (var p = 0; p < paragraphs.length; p++) {
+        var chars = splitGraphemes(paragraphs[p]);
+        var line = "";
+        for (var i = 0; i < chars.length; i++) {
+          var test = line + chars[i];
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = chars[i];
+            if (maxLines > 0 && lines.length >= maxLines) {
+              overflowed = true;
+              break;
+            }
+          } else {
+            line = test;
+          }
+        }
+        if (overflowed) break;
+        if (line || paragraphs.length > 1) {
+          if (maxLines > 0 && lines.length >= maxLines) {
+            overflowed = true;
+            break;
+          }
+          lines.push(line);
+        }
+      }
+      if (overflowed && lines.length > 0) {
+        lines[lines.length - 1] = truncateLine(ctx, lines[lines.length - 1] + "…", maxWidth);
+      }
+      return lines;
+    }
+
+    function fitSingleLineFont(ctx, text, maxWidth, maxSize, minSize, family, weight) {
+      var size = maxSize;
+      while (size > minSize) {
+        ctx.font = weight + " " + size + "px " + family;
+        if (ctx.measureText(text).width <= maxWidth) return { size: size, text: text };
+        size -= 1;
+      }
+      ctx.font = weight + " " + minSize + "px " + family;
+      return { size: minSize, text: truncateLine(ctx, text, maxWidth) };
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function initPoster() {
+      try {
+        var params = new URLSearchParams(window.location.search || "");
+        if (params.get("posterOnly") === "1" || window.location.hash === "#posterOnly=1") {
+          document.body.classList.add("poster-only");
+        }
+      } catch (_err) {
+      }
+      document.getElementById("el-wordmark").src = ZLT_WORDMARK_DATA_URI;
+      document.getElementById("el-glyph").src = ZLT_GLYPH_DATA_URI;
+
+      var qrWrap = document.getElementById("el-qr");
+      var exportBtn = document.getElementById("export-png-btn");
+      var exportStatus = document.getElementById("export-status");
+      var rawEl = document.getElementById("poster-data");
+      var data;
+      try {
+        data = JSON.parse(rawEl ? rawEl.textContent : "{}");
+      } catch (_err) {
+        setQrError(qrWrap, "海报配置 JSON 解析失败，请检查 <script id=\"poster-data\"> 格式。");
+        exportBtn.disabled = true;
+        exportStatus.textContent = " · 海报配置 JSON 解析失败";
+        return;
+      }
+      if (!data || typeof data !== "object" || Array.isArray(data)) {
+        setQrError(qrWrap, "海报配置格式无效，应为 JSON 对象。");
+        exportBtn.disabled = true;
+        exportStatus.textContent = " · 海报配置无效";
+        return;
+      }
+
+      var eyebrowText = formatEyebrow(data.eyebrow);
+      var eyebrowEl = document.getElementById("el-eyebrow");
+      var eyebrowSep = document.getElementById("el-eyebrow-sep");
+      if (eyebrowText) {
+        eyebrowEl.textContent = eyebrowText;
+      } else {
+        eyebrowEl.style.display = "none";
+        eyebrowSep.style.display = "none";
+      }
+
+      var tsText = toText(data.timestamp).trim();
+      var tsEl = document.getElementById("el-timestamp");
+      if (tsText) {
+        tsEl.textContent = tsText;
+      } else {
+        tsEl.style.display = "none";
+      }
+
+      var brandDomainText = formatBrandDomain(data.agentUrl);
+      var domainEl = document.getElementById("el-brand-domain");
+      if (brandDomainText) {
+        domainEl.textContent = brandDomainText;
+      } else {
+        domainEl.style.display = "none";
+      }
+
+      function formatPosterKpiValue(raw) {
+        if (raw === null || raw === undefined) return "—";
+        var n = null;
+        if (typeof raw === "number" && isFinite(raw)) {
+          n = raw;
+        } else if (typeof raw === "string") {
+          var s = raw.trim();
+          if (/^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(s) || /^[+-]?\d{7,}(?:\.\d+)?$/.test(s)) {
+            var parsed = Number(s.replace(/,/g, ""));
+            if (isFinite(parsed)) n = parsed;
+          }
+        }
+        if (n !== null) {
+          var abs = Math.abs(n);
+          if (abs >= 1e12) return (n / 1e12).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "万亿";
+          if (abs >= 1e8) return (n / 1e8).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "亿";
+          if (abs >= 1e6) return (n / 1e4).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "万";
+        }
+        return toText(raw);
+      }
+
+      document.getElementById("el-title").textContent = toText(data.title);
+      document.getElementById("el-subtitle").textContent = toText(data.subtitle);
+      document.getElementById("el-scan-label").textContent = toText(data.scanLabel || "微信长按识别二维码 · 打开交互网页");
+      document.getElementById("el-scan-hint").textContent = toText(data.scanHint || "免登录直看 · 手机端适配 · 内置一键复刻");
+      document.getElementById("el-source").textContent = toText(data.dataSource || "数据源：智量通量化数据");
+      document.getElementById("el-disclaimer").textContent = toText(data.disclaimer);
+
+      var validKpis = Array.isArray(data.kpis)
+        ? data.kpis.filter(function (item) { return item && typeof item === "object"; }).slice(0, 3)
+        : [];
+      var kpisWrap = document.getElementById("el-kpis");
+      if (validKpis.length === 0) {
+        kpisWrap.style.display = "none";
+      } else {
+        validKpis.forEach(function (item) {
+          var card = document.createElement("div");
+          var tone = item.tone === "up" ? " is-up" : item.tone === "down" ? " is-down" : "";
+          card.className = "kpi-card" + tone;
+          var l = document.createElement("div"); l.className = "kpi-label"; l.textContent = toText(item.label);
+          var vText = formatPosterKpiValue(item.value);
+          var v = document.createElement("div");
+          v.className = "kpi-value" + (vText.length > 11 ? " is-compact" : "");
+          v.textContent = vText;
+          card.append(l, v);
+          var deltaText = toText(item.delta).trim();
+          if (deltaText) {
+            var d = document.createElement("div"); d.className = "kpi-delta"; d.textContent = deltaText;
+            card.append(d);
+          }
+          kpisWrap.appendChild(card);
+        });
+      }
+
+      var validHighlights = Array.isArray(data.highlights)
+        ? data.highlights.filter(function (item) { return item && typeof item === "object"; }).slice(0, 3)
+        : [];
+      var hiWrap = document.getElementById("el-highlights");
+      if (validHighlights.length === 0) {
+        hiWrap.style.display = "none";
+      } else {
+        validHighlights.forEach(function (item, index) {
+          var card = document.createElement("div");
+          card.className = "highlight-card";
+          var idx = document.createElement("span"); idx.className = "highlight-index"; idx.textContent = "0" + (index + 1);
+          var h = document.createElement("h3"); h.textContent = toText(item.title);
+          var p = document.createElement("p"); p.textContent = toText(item.desc);
+          card.append(idx, h, p);
+          hiWrap.appendChild(card);
+        });
+      }
+
+      var qrGrid = null;
+      var safeUrl = normalizePublicHttpsUrl(data.url);
+      if (safeUrl) {
+        try {
+          qrGrid = encodeQR(safeUrl);
+          qrWrap.replaceChildren(renderQrSvgNode(qrGrid));
+        } catch (err) {
+          setQrError(qrWrap, "二维码生成失败：" + toText(err && err.message ? err.message : err));
+        }
+      } else {
+        setQrError(qrWrap, "需要真实的公网 HTTPS 分享链接才能生成微信可扫二维码（不支持本地、内网或含凭据的地址）。");
+        exportBtn.disabled = true;
+        exportStatus.textContent = " · 缺少有效的公网 HTTPS 链接，无法导出二维码海报";
+      }
+
+      var posterCanvasEl = document.getElementById("poster-canvas");
+      function syncPosterMetrics() {
+        if (!posterCanvasEl) return;
+        posterCanvasEl.setAttribute("data-qr-ready", qrGrid ? "1" : "0");
+        var rect = posterCanvasEl.getBoundingClientRect();
+        if (rect && rect.height > 0) {
+          posterCanvasEl.setAttribute("data-poster-height", String(Math.ceil(rect.height)));
+        }
+      }
+      syncPosterMetrics();
+      window.addEventListener("load", syncPosterMetrics);
+
+      var isExporting = false;
+      var lastBlobUrl = "";
+
+      function exportPosterPng() {
+        if (isExporting) return;
+        if (!qrGrid) {
+          exportStatus.textContent = " · 请先填入有效的公网 HTTPS 链接后再导出海报";
+          return;
+        }
+        isExporting = true;
+        exportBtn.disabled = true;
+        exportStatus.textContent = " · 正在渲染 2x 高清海报…";
+
+        Promise.all([loadImage(ZLT_WORDMARK_DATA_URI), loadImage(ZLT_GLYPH_DATA_URI)]).then(function (imgs) {
+          var wordmarkImg = imgs[0];
+          var glyphImg = imgs[1];
+          var scale = 2;
+          var W = 750;
+          var pad = 42;
+          var innerW = W - pad * 2;
+          var sans = '"PingFang SC", "Microsoft YaHei", -apple-system, sans-serif';
+          var mono = '"SF Mono", Consolas, monospace';
+
+          var measureCtx = document.createElement("canvas").getContext("2d");
+          measureCtx.font = "800 38px " + sans;
+          var titleLines = wrapLines(measureCtx, data.title, innerW, 2);
+          measureCtx.font = "400 16px " + sans;
+          var subLines = wrapLines(measureCtx, data.subtitle, innerW, 3);
+          measureCtx.font = "700 19px " + sans;
+          var scanLabelLines = wrapLines(measureCtx, data.scanLabel || "微信长按识别二维码 · 打开交互网页", innerW - 40, 2);
+          measureCtx.font = "400 13.5px " + sans;
+          var scanHintLines = wrapLines(measureCtx, data.scanHint || "免登录直看 · 手机端适配 · 内置一键复刻", innerW - 40, 2);
+
+          var srcText = toText(data.dataSource).trim();
+          measureCtx.font = "600 13px " + sans;
+          var srcW = measureCtx.measureText(srcText).width;
+          measureCtx.font = "600 12.5px " + mono;
+          var domW = brandDomainText ? measureCtx.measureText(brandDomainText).width : 0;
+          var footerNeedsWrap = Boolean(
+            (brandDomainText && srcW + domW + 20 > innerW - 30) ||
+            srcW > innerW - 30
+          );
+          measureCtx.font = "600 13px " + sans;
+          var srcLines = footerNeedsWrap ? wrapLines(measureCtx, srcText, innerW - 30, 2) : (srcText ? [srcText] : []);
+
+          measureCtx.font = "400 12px " + sans;
+          var discLines = wrapLines(measureCtx, data.disclaimer, innerW, 0);
+
+          var kpiH = validKpis.length > 0 ? 116 : 0;
+          var qrStageH = 28 + 248 + 22 + scanLabelLines.length * 26 + 4 + scanHintLines.length * 20 + 22;
+          var hiH = validHighlights.length > 0 ? 106 : 0;
+          var footerMetaH = footerNeedsWrap
+            ? (Math.max(1, srcLines.length) * 19 + (brandDomainText ? 22 : 10))
+            : 26;
+          var H = 40 + 44 + 48 + titleLines.length * 48 + (subLines.length ? 4 + subLines.length * 27 : 0)
+            + (kpiH ? 18 + kpiH : 0) + 22 + qrStageH + (hiH ? 22 + hiH : 0)
+            + 24 + 28 + footerMetaH + discLines.length * 18 + 24;
+
+          var canvas = document.createElement("canvas");
+          canvas.width = W * scale;
+          canvas.height = H * scale;
+          var ctx = canvas.getContext("2d");
+          ctx.scale(scale, scale);
+
+          ctx.fillStyle = "#f7f8fa";
+          ctx.fillRect(0, 0, W, H);
+
+          var grad = ctx.createLinearGradient(0, 0, W, 0);
+          grad.addColorStop(0, "#246db2");
+          grad.addColorStop(0.68, "#1683e8");
+          grad.addColorStop(1, "#2593f4");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, 6);
+
+          /* Masthead */
+          var mastTop = 40;
+          var logoH = 28;
+          var logoW = Math.round(logoH * (wordmarkImg.naturalWidth / wordmarkImg.naturalHeight));
+          ctx.drawImage(wordmarkImg, pad, mastTop, logoW, logoH);
+
+          var tsW = 0;
+          if (tsText) {
+            ctx.font = "600 13px " + mono;
+            var clampedTs = truncateLine(ctx, tsText, 240);
+            tsW = ctx.measureText(clampedTs).width + 22;
+            ctx.fillStyle = "#ffffff";
+            roundRect(ctx, W - pad - tsW, mastTop + 1, tsW, 26, 4);
+            ctx.fill();
+            ctx.strokeStyle = "#e3e6ea";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = "#383d45";
+            ctx.fillText(clampedTs, W - pad - tsW + 11, mastTop + 18);
+          }
+
+          if (eyebrowText) {
+            var eyebrowX = pad + logoW + 25;
+            var eyebrowMaxW = (W - pad - (tsW ? tsW + 12 : 0)) - eyebrowX;
+            if (eyebrowMaxW > 24) {
+              ctx.fillStyle = "#cdd2d9";
+              ctx.fillRect(pad + logoW + 12, mastTop + 6, 1, 16);
+              ctx.fillStyle = "#246db2";
+              ctx.font = "700 14px " + sans;
+              ctx.fillText(truncateLine(ctx, eyebrowText, eyebrowMaxW), eyebrowX, mastTop + 19);
+            }
+          }
+
+          var y = mastTop + 44;
+          ctx.strokeStyle = "#e3e6ea";
+          ctx.beginPath();
+          ctx.moveTo(pad, y);
+          ctx.lineTo(W - pad, y);
+          ctx.stroke();
+
+          /* Title & subtitle */
+          y += 48;
+          ctx.fillStyle = "#16181d";
+          ctx.font = "800 38px " + sans;
+          titleLines.forEach(function (ln) {
+            ctx.fillText(ln, pad, y);
+            y += 48;
+          });
+
+          if (subLines.length) {
+            y += 4;
+            ctx.fillStyle = "#383d45";
+            ctx.font = "400 16px " + sans;
+            subLines.forEach(function (ln) {
+              ctx.fillText(ln, pad, y);
+              y += 27;
+            });
+          }
+
+          /* KPI cards */
+          if (validKpis.length > 0) {
+            y += 18;
+            var gap = 12;
+            var kpiW = (innerW - gap * (validKpis.length - 1)) / validKpis.length;
+            var kpiInnerW = kpiW - 32;
+            validKpis.forEach(function (k, idx) {
+              var kx = pad + idx * (kpiW + gap);
+              ctx.save();
+              ctx.fillStyle = "#ffffff";
+              roundRect(ctx, kx, y, kpiW, kpiH, 8);
+              ctx.fill();
+              ctx.strokeStyle = "#e3e6ea";
+              ctx.stroke();
+              ctx.clip();
+
+              ctx.fillStyle = "#6c737d";
+              ctx.font = "600 13px " + sans;
+              ctx.fillText(truncateLine(ctx, k.label, kpiInnerW), kx + 16, y + 28);
+
+              var valColor = k.tone === "up" ? "#d62c26" : k.tone === "down" ? "#059669" : "#16181d";
+              var badgeBg = k.tone === "up" ? "rgba(214,44,38,0.08)" : k.tone === "down" ? "rgba(5,150,105,0.08)" : "#f0f2f5";
+              ctx.fillStyle = valColor;
+              var fittedVal = fitSingleLineFont(ctx, formatPosterKpiValue(k.value), kpiInnerW, 24, 15, mono + ", " + sans, "800");
+              ctx.fillText(fittedVal.text, kx + 16, y + 65);
+
+              var dText = toText(k.delta).trim();
+              if (dText) {
+                ctx.font = "700 12px " + sans;
+                var clampedDelta = truncateLine(ctx, dText, kpiInnerW - 14);
+                var dW = Math.min(kpiInnerW, ctx.measureText(clampedDelta).width + 14);
+                ctx.fillStyle = badgeBg;
+                roundRect(ctx, kx + 16, y + 79, dW, 23, 4);
+                ctx.fill();
+                ctx.fillStyle = valColor === "#16181d" ? "#383d45" : valColor;
+                ctx.fillText(clampedDelta, kx + 23, y + 95);
+              }
+              ctx.restore();
+            });
+            y += kpiH;
+          }
+
+          /* QR Stage (clean: QR encodes full hosted URL; no long URL pill clutter) */
+          y += 22;
+          ctx.fillStyle = "#ffffff";
+          roundRect(ctx, pad, y, innerW, qrStageH, 8);
+          ctx.fill();
+          ctx.strokeStyle = "#e3e6ea";
+          ctx.stroke();
+
+          var qrBoxSize = 248;
+          var qrBoxX = (W - qrBoxSize) / 2;
+          var qrBoxY = y + 28;
+          ctx.fillStyle = "#ffffff";
+          roundRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 8);
+          ctx.fill();
+          ctx.strokeStyle = "#e3e6ea";
+          ctx.stroke();
+
+          var quiet = 4;
+          var n = qrGrid.length;
+          var cellPx = Math.max(2, Math.floor(((qrBoxSize - 24) * scale) / (n + quiet * 2)));
+          var cell = cellPx / scale;
+          var drawSize = cell * (n + quiet * 2);
+          var qx = Math.round((qrBoxX + (qrBoxSize - drawSize) / 2) * scale) / scale;
+          var qy = Math.round((qrBoxY + (qrBoxSize - drawSize) / 2) * scale) / scale;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(qx, qy, drawSize, drawSize);
+          ctx.fillStyle = "#16181d";
+          for (var r = 0; r < n; r++) {
+            for (var c = 0; c < n; c++) {
+              if (qrGrid[r][c]) ctx.fillRect(qx + (c + quiet) * cell, qy + (r + quiet) * cell, cell, cell);
+            }
+          }
+
+          ctx.textAlign = "center";
+          var qrTextY = qrBoxY + qrBoxSize + 34;
+          ctx.fillStyle = "#16181d";
+          ctx.font = "700 19px " + sans;
+          scanLabelLines.forEach(function (ln) {
+            ctx.fillText(ln, W / 2, qrTextY);
+            qrTextY += 26;
+          });
+          qrTextY += 4;
+          ctx.fillStyle = "#6c737d";
+          ctx.font = "400 13.5px " + sans;
+          scanHintLines.forEach(function (ln) {
+            ctx.fillText(ln, W / 2, qrTextY);
+            qrTextY += 20;
+          });
+          ctx.textAlign = "left";
+
+          /* Highlights */
+          y += qrStageH;
+          if (validHighlights.length > 0) {
+            y += 22;
+            var hiGap = 12;
+            var hiW = (innerW - hiGap * (validHighlights.length - 1)) / validHighlights.length;
+            validHighlights.forEach(function (hi, idx) {
+              var hx = pad + idx * (hiW + hiGap);
+              ctx.save();
+              ctx.fillStyle = "#ffffff";
+              roundRect(ctx, hx, y, hiW, hiH, 8);
+              ctx.fill();
+              ctx.strokeStyle = "#e3e6ea";
+              ctx.stroke();
+              ctx.clip();
+
+              ctx.fillStyle = "#1683e8";
+              ctx.font = "700 11px " + mono;
+              ctx.fillText("0" + (idx + 1), hx + 16, y + 26);
+
+              ctx.fillStyle = "#16181d";
+              ctx.font = "700 15px " + sans;
+              ctx.fillText(truncateLine(ctx, hi.title, hiW - 32), hx + 16, y + 50);
+
+              ctx.fillStyle = "#383d45";
+              ctx.font = "400 12px " + sans;
+              var dLines = wrapLines(ctx, hi.desc, hiW - 32, 2);
+              dLines.forEach(function (ln, li) {
+                ctx.fillText(ln, hx + 16, y + 72 + li * 18);
+              });
+              ctx.restore();
+            });
+            y += hiH;
+          }
+
+          /* Footer */
+          y += 24;
+          ctx.strokeStyle = "#e3e6ea";
+          ctx.beginPath();
+          ctx.moveTo(pad, y);
+          ctx.lineTo(W - pad, y);
+          ctx.stroke();
+
+          y += 28;
+          ctx.drawImage(glyphImg, pad, y - 16, 22, 22);
+
+          ctx.fillStyle = "#383d45";
+          ctx.font = "600 13px " + sans;
+          if (footerNeedsWrap) {
+            srcLines.forEach(function (ln, idx) {
+              ctx.fillText(ln, pad + 30, y + idx * 19);
+            });
+            if (brandDomainText) {
+              y += Math.max(1, srcLines.length) * 19 + 4;
+              ctx.fillStyle = "#246db2";
+              ctx.font = "600 12.5px " + mono;
+              ctx.fillText(truncateLine(ctx, brandDomainText, innerW - 30), pad + 30, y);
+              y += 18;
+            } else {
+              y += Math.max(1, srcLines.length) * 19 + 10;
+            }
+          } else {
+            if (srcText) ctx.fillText(srcText, pad + 30, y);
+            if (brandDomainText) {
+              ctx.textAlign = "right";
+              ctx.fillStyle = "#246db2";
+              ctx.font = "600 12.5px " + mono;
+              ctx.fillText(brandDomainText, W - pad, y);
+              ctx.textAlign = "left";
+            }
+            y += 26;
+          }
+
+          ctx.fillStyle = "#6c737d";
+          ctx.font = "400 12px " + sans;
+          discLines.forEach(function (ln) {
+            ctx.fillText(ln, pad, y);
+            y += 18;
+          });
+
+          var ua = navigator.userAgent || "";
+          var isMobileRestricted = /MicroMessenger|iPhone|iPad|iPod/i.test(ua);
+          var previewBox = document.getElementById("export-preview-box");
+          var previewImg = document.getElementById("export-preview-img");
+          var previewHint = document.getElementById("export-preview-hint");
+
+          function finishExport(imgUrl, downloadUrl, isBlob) {
+            previewImg.src = imgUrl;
+            previewBox.classList.add("is-visible");
+            if (isMobileRestricted) {
+              previewHint.textContent = "长按下方高清海报图即可保存到手机相册或转发微信";
+              exportStatus.textContent = " · 已生成高清 PNG（" + canvas.width + "×" + canvas.height + "），请长按下方图片保存";
+            } else {
+              var link = document.createElement("a");
+              link.download = "zlt-share-poster.png";
+              link.href = downloadUrl;
+              link.style.display = "none";
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              previewHint.textContent = "已触发浏览器下载；如未弹出下载框，可右键下方图片保存";
+              exportStatus.textContent = " · 已生成高清 PNG（" + canvas.width + "×" + canvas.height + "），已触发下载";
+            }
+            if (isBlob) {
+              if (lastBlobUrl && lastBlobUrl !== downloadUrl) URL.revokeObjectURL(lastBlobUrl);
+              lastBlobUrl = downloadUrl;
+            }
+          }
+
+          return new Promise(function (resolve, reject) {
+            function toValidDataUrl() {
+              var url = canvas.toDataURL("image/png");
+              if (!url || url.indexOf("data:image/png") !== 0) {
+                throw new Error("PNG 编码失败");
+              }
+              return url;
+            }
+            try {
+              if (isMobileRestricted || typeof canvas.toBlob !== "function") {
+                var dataUrl = toValidDataUrl();
+                finishExport(dataUrl, dataUrl, false);
+                resolve();
+                return;
+              }
+              canvas.toBlob(function (blob) {
+                try {
+                  if (blob) {
+                    var blobUrl = URL.createObjectURL(blob);
+                    finishExport(blobUrl, blobUrl, true);
+                  } else {
+                    var fallbackUrl = toValidDataUrl();
+                    finishExport(fallbackUrl, fallbackUrl, false);
+                  }
+                  resolve();
+                } catch (innerErr) {
+                  reject(innerErr);
+                }
+              }, "image/png");
+            } catch (syncErr) {
+              reject(syncErr);
+            }
+          });
+        }).then(function () {
+          isExporting = false;
+          exportBtn.disabled = false;
+        }).catch(function (err) {
+          exportStatus.textContent = " · 导出失败：" + toText(err && err.message ? err.message : err);
+          isExporting = false;
+          exportBtn.disabled = false;
+        });
+      }
+
+      exportBtn.addEventListener("click", exportPosterPng);
+    }
+
+    /* Official ZLT brand assets (verified against zlt-backtest-result-analysis/assets/PROVENANCE.md) */
+    var ZLT_WORDMARK_DATA_URI = "__ZLT_WORDMARK_DATA_URI__";
+    var ZLT_GLYPH_DATA_URI = "__ZLT_GLYPH_DATA_URI__";
+
+    initPoster();
+  })();
+  </script>
+</body>
+</html>
